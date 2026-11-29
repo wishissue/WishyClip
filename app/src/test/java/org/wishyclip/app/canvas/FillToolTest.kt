@@ -87,4 +87,42 @@ class FillToolTest {
         assertFalse(ScanlineFillTool().fill(bmp, -1, 3, Color.RED, 0))
         assertFalse(ScanlineFillTool().fill(bmp, 3, 10, Color.RED, 0))
     }
+
+    /**
+     * Regression: the anti-aliased rim of an outline used to be skipped, leaving a pale halo between the
+     * fill and the line. The rim must now be fully covered by the fill colour sitting behind it.
+     */
+    @Test
+    fun fillGoesUnderSoftOutlineEdges() {
+        val w = 12
+        val bmp = Bitmap.createBitmap(w, 3, Bitmap.Config.ARGB_8888)
+        bmp.eraseColor(Color.TRANSPARENT)
+        for (y in 0 until 3) {
+            bmp.setPixel(5, y, Color.argb(110, 0, 0, 0)) // soft edge on the inside
+            bmp.setPixel(6, y, Color.BLACK) // solid line
+            bmp.setPixel(7, y, Color.argb(110, 0, 0, 0)) // soft edge on the outside
+        }
+
+        assertTrue(ScanlineFillTool().fill(bmp, 1, 1, Color.RED, tolerance = 32))
+
+        val rim = bmp.getPixel(5, 1)
+        assertEquals("rim must be opaque (no paper showing through)", 255, Color.alpha(rim))
+        assertTrue("rim keeps the outline's darkness", Color.red(rim) < 200 && Color.red(rim) > 0)
+        assertEquals("solid line is untouched", Color.BLACK, bmp.getPixel(6, 1))
+        // The other side of the line is a different region: it must NOT be filled or reached through the line.
+        assertEquals(Color.alpha(Color.argb(110, 0, 0, 0)), Color.alpha(bmp.getPixel(7, 1)))
+        assertEquals(Color.TRANSPARENT, bmp.getPixel(10, 1))
+    }
+
+    @Test
+    fun fillDoesNotLeakThroughAThinSoftLine() {
+        val bmp = Bitmap.createBitmap(9, 3, Bitmap.Config.ARGB_8888)
+        bmp.eraseColor(Color.TRANSPARENT)
+        for (y in 0 until 3) bmp.setPixel(4, y, Color.argb(120, 0, 0, 0))
+
+        ScanlineFillTool().fill(bmp, 1, 1, Color.GREEN, tolerance = 32)
+
+        assertEquals(Color.TRANSPARENT, bmp.getPixel(7, 1))
+        assertEquals(Color.GREEN, bmp.getPixel(1, 1))
+    }
 }

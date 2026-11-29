@@ -76,7 +76,9 @@ fun LayerPanel(
     maxListHeight: Dp = 280.dp,
     /** Layer id -> preview of its pixels (missing = empty layer). */
     thumbnails: Map<Long, ImageBitmap> = emptyMap(),
-    embedded: Boolean = false
+    embedded: Boolean = false,
+    /** Where the panel first opens when floating; null keeps wherever the layout puts it. */
+    spawn: ((androidx.compose.ui.unit.IntSize, androidx.compose.ui.unit.IntSize, androidx.compose.ui.geometry.Offset) -> androidx.compose.ui.geometry.Offset)? = null
 ) {
     val body: @Composable () -> Unit = {
         LayerPanelBody(
@@ -88,7 +90,7 @@ fun LayerPanel(
     if (embedded) {
         Box(modifier = modifier) { body() }
     } else {
-        GlassSurface(modifier = modifier.draggablePanel()) { body() }
+        GlassSurface(modifier = modifier.draggablePanel(spawn)) { body() }
     }
 }
 

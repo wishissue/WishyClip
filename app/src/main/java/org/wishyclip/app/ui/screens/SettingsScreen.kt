@@ -344,6 +344,24 @@ fun SettingsScreen(
                 ) {
                     Text(stringResource(R.string.about_open_wishissue), modifier = Modifier.fillMaxWidth())
                 }
+                Text(
+                    text = stringResource(R.string.about_support_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(top = 12.dp, start = 4.dp)
+                )
+                Text(
+                    text = stringResource(R.string.about_support_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp)
+                )
+                androidx.compose.material3.FilledTonalButton(
+                    onClick = { uriHandler.openUri("https://wishissue.github.io/wishy-apps/donate.html") },
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                ) {
+                    Text(stringResource(R.string.about_support_button))
+                }
                 TextButton(onClick = { showLicensesDialog = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.setting_licenses), modifier = Modifier.fillMaxWidth())
                 }

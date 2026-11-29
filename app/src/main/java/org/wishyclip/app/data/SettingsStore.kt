@@ -105,7 +105,7 @@ class SettingsStore(private val context: Context) {
     /** Tools (by id, see PinnedToolsEditor) that stay visible in the minimized tool rail. */
     val pinnedTools: Flow<Set<String>> = prefsFlow.map { it[keyPinnedTools] ?: DEFAULT_PINNED_TOOLS }
 
-    /** The tool rail shrinks to the selected tool, pinned tools and color after 3 s; on by default. */
+    /** The tool rail shrinks to the selected tool, pinned tools and color after 5 s; on by default. */
     val toolbarAutoMinimize: Flow<Boolean> = prefsFlow.map { it[keyToolbarAutoMinimize] ?: true }
 
     suspend fun savePinnedTools(tools: Set<String>) {

@@ -98,11 +98,13 @@ fun BrushMenu(
     /** Live change of the selected custom brush's settings (kept in memory)... */
     onUpdateCustom: (StoredBrush) -> Unit = {},
     /** ...and saved to disk when the user lets go of a slider. */
-    onCommitCustom: () -> Unit = {}
+    onCommitCustom: () -> Unit = {},
+    /** Where the menu first opens (see [spawnBeside]); null keeps wherever the layout puts it. */
+    spawn: ((androidx.compose.ui.unit.IntSize, androidx.compose.ui.unit.IntSize, androidx.compose.ui.geometry.Offset) -> androidx.compose.ui.geometry.Offset)? = null
 ) {
     val tokens = WishyTheme.tokens
     GlassSurface(
-        modifier = modifier.draggablePanel(),
+        modifier = modifier.draggablePanel(spawn),
         shape = RoundedCornerShape(tokens.largeRadius)
     ) {
         Column(

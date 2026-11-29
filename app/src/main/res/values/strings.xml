@@ -277,6 +277,9 @@
     <string name="about_design_credit_title">Made by WishIssue</string>
     <string name="about_design_credit_body">WishyClip is made by WishIssue (including the Wishy look, themes, and design).</string>
     <string name="about_open_wishissue">WishIssue on GitHub</string>
+    <string name="about_support_title">Support WishyClip</string>
+    <string name="about_support_body">WishyClip is free and made by one person. If it helps your animations, a donation keeps it going.</string>
+    <string name="about_support_button">Donate or support the app</string>
     <string name="about_jakarta_license">• Plus Jakarta Sans typeface - SIL Open Font License 1.1</string>
     <string name="about_bagel_license">• Bagel Fat One typeface - SIL Open Font License 1.1</string>
     <string name="about_icons_license">Icons: Material Symbols Rounded, Apache License 2.0 (Google).</string>
@@ -391,7 +394,7 @@
     <string name="ui_toolbar_tools">Toolbar tools</string>
     <string name="ui_toolbar_tools_hint">Pinned tools stay in the toolbar when it shrinks. The selected tool and color always stay.</string>
     <string name="ui_toolbar_auto_minimize">Auto-minimize toolbar</string>
-    <string name="ui_toolbar_auto_minimize_sub">Shrinks after 3 seconds without switching tools</string>
+    <string name="ui_toolbar_auto_minimize_sub">Shrinks after 5 seconds without switching tools</string>
     <string name="ui_audio_play_preview">Play preview</string>
     <string name="ui_audio_stop_preview">Stop preview</string>
     <string name="ui_audio_track_info">Starts at frame %1$d · %2$s · %3$s</string>

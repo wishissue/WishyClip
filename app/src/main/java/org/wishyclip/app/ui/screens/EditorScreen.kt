@@ -14,6 +14,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
@@ -105,6 +106,16 @@ import org.wishyclip.app.ui.components.BrushMenu
 import org.wishyclip.app.ui.EditorViewModel
 import org.wishyclip.app.ui.components.ActionIconButton
 import org.wishyclip.app.ui.components.ColorPickerSheet
+import org.wishyclip.app.ui.components.ColorPickerStyle
+import org.wishyclip.app.ui.components.rememberDockableState
+import org.wishyclip.app.ui.components.spawnAtCorner
+import org.wishyclip.app.ui.components.spawnBeside
+import org.wishyclip.app.ui.components.draggablePanel
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.LocalDensity
+import kotlinx.coroutines.delay
 import org.wishyclip.app.ui.components.ColorSwatch
 import org.wishyclip.app.ui.components.ContextToolPanel
 import org.wishyclip.app.ui.components.GlassSurface
@@ -224,6 +235,17 @@ fun EditorScreen(
     }
 
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    // Adaptive floating panels: both are dragged by touch (no long-press), dock to edges and re-flow by themselves.
+    val railDock = rememberDockableState(
+        naturalHorizontal = false, startFx = if (isLeftHanded) 1f else 0f, startFy = 0.5f, key = isLeftHanded
+    )
+    val contextDock = rememberDockableState(naturalHorizontal = true, startFx = 0.5f, startFy = 0f)
+    val floatMarginPx = with(LocalDensity.current) { tokens.floatMargin.toPx() }
+    // The tool-info panel is not permanent: it appears when the tool changes (or is tapped again) and goes
+    // away after 5 idle seconds, or the moment you start drawing.
+    var contextVisible by remember { mutableStateOf(true) }
+    var contextPing by remember { mutableIntStateOf(0) }
+    var pickerStyle by rememberSaveable { mutableStateOf(ColorPickerStyle.WHEEL) }
     // Five big top-bar buttons leave no room for the title on narrow phones.
     val showTitle = LocalConfiguration.current.screenWidthDp >= 600
     val brushPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
@@ -300,6 +322,8 @@ fun EditorScreen(
     val onSelectTool: (Tool) -> Unit = { selected ->
         showBrushMenu = false
         showToolOptions = false
+        showLayersPanel = false
+        contextPing++
         if (selected != Tool.EYEDROPPER) reopenPickerAfterPick = false
         if (vm.tool != selected) vm.selectTool(selected)
         if (selected == Tool.LINE || selected == Tool.RECT || selected == Tool.ELLIPSE) activeShape = selected
@@ -309,7 +333,13 @@ fun EditorScreen(
         showBrushMenu = false
         showLayersPanel = false
         if (vm.tool != selected) vm.selectTool(selected)
-        showToolOptions = selected != Tool.EYEDROPPER && !showToolOptions
+        if (!contextVisible && !showToolOptions) {
+            // The info panel is hidden: the first tap brings it back, the next one opens the full options.
+            contextVisible = true
+            contextPing++
+        } else {
+            showToolOptions = selected != Tool.EYEDROPPER && !showToolOptions
+        }
     }
     // One Brush button opens the separate brush menu (FlipaClip-style).
     val onBrushClick: () -> Unit = {
@@ -317,7 +347,12 @@ fun EditorScreen(
         showLayersPanel = false
         if (vm.tool.isBrush) {
             // Second tap on the active brush opens the brush menu; first tap only selects it.
-            showBrushMenu = !showBrushMenu
+            if (!contextVisible && !showBrushMenu) {
+                contextVisible = true
+                contextPing++
+            } else {
+                showBrushMenu = !showBrushMenu
+            }
         } else {
             vm.selectTool(activeBrush)
             showBrushMenu = false
@@ -360,6 +395,15 @@ fun EditorScreen(
         if (reopenPickerAfterPick && vm.tool != Tool.EYEDROPPER) {
             reopenPickerAfterPick = false
             showColorPicker = true
+        }
+    }
+    val lassoActive = vm.activeLassoSelection != null
+    LaunchedEffect(vm.tool, lassoActive, contextPing, showBrushMenu, showToolOptions) {
+        contextVisible = true
+        // A selection needs its Done / Cancel buttons, so it stays until it is resolved.
+        if (!lassoActive && !showBrushMenu && !showToolOptions) {
+            delay(5000L)
+            contextVisible = false
         }
     }
     // The color chip lives at the end of the tool bar/rail, like in other animation apps.
@@ -572,7 +616,10 @@ fun EditorScreen(
                                 mirror = { vm.mirrorMode },
                                 ruler = { vm.activeRuler() },
                                 onRulerChange = { vm.updateRuler(it) },
-                                onStrokeStart = { x, y, press, tilt -> vm.strokeStart(x, y, press, tilt) },
+                                onStrokeStart = { x, y, press, tilt ->
+                                    if (!lassoActive) contextVisible = false
+                                    vm.strokeStart(x, y, press, tilt)
+                                },
                                 onStrokeMove = { x, y, press, tilt -> vm.strokeMove(x, y, press, tilt) },
                                 onStrokeEnd = { vm.strokeEnd() },
                                 onStrokeCancel = { vm.strokeCancel() },
@@ -644,7 +691,9 @@ fun EditorScreen(
                             ToolRail(
                                 selectedTool = vm.tool,
                                 onSelectTool = onSelectTool,
-                                maxHeight = maxHeight - tokens.floatMargin * 2,
+                                dock = railDock,
+                                containerWidth = maxWidth,
+                                containerHeight = maxHeight,
                                 activeBrush = activeBrush,
                                 onBrushClick = onBrushClick,
                                 onToolDoubleTap = onToolDoubleTap,
@@ -655,15 +704,17 @@ fun EditorScreen(
                                 onRulerClick = { vm.toggleRuler() },
                                 trailing = colorSwatchSlot,
                                 pinnedTools = pinnedTools,
-                                autoMinimize = toolbarAutoMinimize,
-                                modifier = Modifier
-                                    .align(if (isLeftHanded) Alignment.CenterEnd else Alignment.CenterStart)
-                                    .padding(tokens.floatMargin)
+                                autoMinimize = toolbarAutoMinimize
                             )
                         }
 
-                        // Floating Contextual Bar tailored to active tool
-                        if (!isUiHidden && !showBrushMenu && !showToolOptions && !(showLayersPanel && !isLandscape)) {
+                        // Tool info panel: only on screen while it is useful (see contextVisible).
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = contextVisible && !isUiHidden && !showBrushMenu && !showToolOptions &&
+                                !(showLayersPanel && !isLandscape),
+                            enter = fadeIn(tween(250)) + scaleIn(tween(250), initialScale = 0.92f),
+                            exit = fadeOut(tween(250)) + scaleOut(tween(250), targetScale = 0.92f)
+                        ) {
                             ContextToolPanel(
                                 tool = vm.tool,
                                 color = vm.color,
@@ -679,6 +730,9 @@ fun EditorScreen(
                                 onCommitLasso = { vm.commitLassoSelection() },
                                 onCancelLasso = { vm.cancelLassoSelection() },
                                 onDeleteLasso = { vm.deleteLassoSelection() },
+                                dock = contextDock,
+                                containerWidth = maxWidth,
+                                containerHeight = maxHeight,
                                 onSelectShapeTool = { vm.selectTool(it) },
                                 onEditText = { vm.editActiveText() },
                                 onFitLasso = { vm.fitLassoSelectionToCanvas(cover = false) },
@@ -688,72 +742,49 @@ fun EditorScreen(
                                 onOpenToolOptions = {
                                     if (vm.tool.isBrush) showBrushMenu = true else showToolOptions = true
                                 },
-                                modifier = Modifier
-                                    .align(Alignment.TopCenter)
-                                    .padding(top = tokens.spaceSmall)
+                                onInteract = { contextPing++ }
                             )
                         }
 
-                        // Floating Brush Selector Panel (collapsible popover over the canvas)
+                        // Brush menu: opens next to the tool rail (wherever it is docked); drag it by any part.
                         if (!isUiHidden && showBrushMenu) {
-                            GlassSurface(
-                                modifier = Modifier
-                                    .align(if (isLeftHanded) Alignment.TopEnd else Alignment.TopStart)
-                                    .padding(tokens.spaceSmall)
-                                    .padding(
-                                        start = if (isLandscape && !isLeftHanded) 64.dp else 0.dp,
-                                        end = if (isLandscape && isLeftHanded) 64.dp else 0.dp
-                                    )
-                                    .then(
-                                        if (isLandscape) Modifier.width(minOf(300.dp, maxWidth * 0.46f))
-                                        else Modifier.fillMaxWidth().widthIn(max = 380.dp)
-                                    )
-                            ) {
-                                BrushMenu(
-                                    selectedBrush = activeBrush,
-                                    onSelectBrush = { selected ->
-                                        activeBrush = selected
-                                        onSelectTool(selected)
-                                        showBrushMenu = false
-                                    },
-                                    color = vm.color,
-                                    size = vm.brushSize,
-                                    onSizeChange = { vm.updateBrushSize(it) },
-                                    opacity = vm.opacity,
-                                    onOpacityChange = { vm.updateOpacity(it) },
-                                    stabilizer = vm.stabilizer,
-                                    onStabilizerChange = { vm.updateStabilizer(it) },
-                                    onSettingsFinished = { vm.persistBrush() },
-                                    customBrushes = vm.customBrushes,
-                                    selectedCustomId = vm.activeCustomBrushId,
-                                    onSelectCustom = { id ->
-                                        vm.selectCustomBrush(id)
-                                        showBrushMenu = false
-                                    },
-                                    onImportBrushes = { brushPicker.launch("*/*") },
-                                    dabFor = { vm.customDab(it) },
-                                    onUpdateCustom = { vm.updateCustomBrush(it) },
-                                    onCommitCustom = { vm.commitCustomBrush() },
-                                    onDeleteCustom = { vm.deleteCustomBrush(it) },
-                                    modifier = Modifier.padding(tokens.spaceSmall)
-                                )
-                            }
+                            BrushMenu(
+                                selectedBrush = activeBrush,
+                                onSelectBrush = { selected ->
+                                    activeBrush = selected
+                                    onSelectTool(selected)
+                                    showBrushMenu = false
+                                },
+                                color = vm.color,
+                                size = vm.brushSize,
+                                onSizeChange = { vm.updateBrushSize(it) },
+                                opacity = vm.opacity,
+                                onOpacityChange = { vm.updateOpacity(it) },
+                                stabilizer = vm.stabilizer,
+                                onStabilizerChange = { vm.updateStabilizer(it) },
+                                onSettingsFinished = { vm.persistBrush() },
+                                customBrushes = vm.customBrushes,
+                                selectedCustomId = vm.activeCustomBrushId,
+                                onSelectCustom = { id ->
+                                    vm.selectCustomBrush(id)
+                                    showBrushMenu = false
+                                },
+                                onImportBrushes = { brushPicker.launch("*/*") },
+                                dabFor = { vm.customDab(it) },
+                                onUpdateCustom = { vm.updateCustomBrush(it) },
+                                onCommitCustom = { vm.commitCustomBrush() },
+                                onDeleteCustom = { vm.deleteCustomBrush(it) },
+                                modifier = Modifier.width(minOf(340.dp, maxWidth - 24.dp)),
+                                spawn = spawnBeside(railDock.bounds, floatMarginPx)
+                            )
                         }
 
                         // Floating Tool Options Panel for size, opacity, fill tolerance
                         if (!isUiHidden && showToolOptions) {
                             GlassSurface(
                                 modifier = Modifier
-                                    .align(if (isLeftHanded) Alignment.TopEnd else Alignment.TopStart)
-                                    .padding(tokens.spaceSmall)
-                                    .padding(
-                                        start = if (isLandscape && !isLeftHanded) 64.dp else 0.dp,
-                                        end = if (isLandscape && isLeftHanded) 64.dp else 0.dp
-                                    )
-                                    .then(
-                                        if (isLandscape) Modifier.width(minOf(240.dp, maxWidth * 0.40f))
-                                        else Modifier.fillMaxWidth().widthIn(max = 380.dp)
-                                    )
+                                    .width(minOf(300.dp, maxWidth - 24.dp))
+                                    .draggablePanel(spawnBeside(railDock.bounds, floatMarginPx))
                             ) {
                                 Column(
                                     modifier = Modifier.padding(tokens.spaceMedium),
@@ -832,13 +863,13 @@ fun EditorScreen(
                                 onRenameLayer = { idx -> renameLayerIndex = idx },
                                 maxListHeight = (maxHeight - 200.dp).coerceIn(80.dp, 280.dp),
                                 thumbnails = layerThumbs,
-                                modifier = Modifier
-                                    .align(if (isLeftHanded) Alignment.TopStart else Alignment.TopEnd)
-                                    .padding(tokens.spaceSmall)
-                                    .then(
-                                        if (isLandscape) Modifier.width(minOf(300.dp, maxWidth * 0.46f))
-                                        else Modifier.fillMaxWidth().widthIn(max = 380.dp)
-                                    )
+                                modifier = Modifier.width(minOf(320.dp, maxWidth - 24.dp)),
+                                // Opens in the top corner on the side AWAY from the tool rail.
+                                spawn = spawnAtCorner(
+                                    atEnd = railDock.bounds.center.x < with(LocalDensity.current) { maxWidth.toPx() } / 2f,
+                                    atTop = true,
+                                    marginPx = floatMarginPx
+                                )
                             )
                         }
 
@@ -1356,7 +1387,11 @@ fun EditorScreen(
             initialColor = vm.color,
             oldColor = pickerOldColor,
             onPick = { vm.updateColor(it) },
-            onDismiss = { showColorPicker = false },
+            opacity = vm.opacity,
+            onOpacityChange = { vm.updateOpacity(it) },
+            style = pickerStyle,
+            onStyleChange = { pickerStyle = it },
+            onDismiss = { showColorPicker = false; contextPing++ },
             onEyedropper = {
                 showColorPicker = false
                 onSelectTool(Tool.EYEDROPPER)

@@ -2,6 +2,10 @@ package org.wishyclip.app.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -11,10 +15,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.ui.draw.rotate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,17 +52,23 @@ import org.wishyclip.app.ui.design.themes.DarkTokens
 import org.wishyclip.app.ui.design.themes.LightTokens
 
 /**
- * The floating tool palette: a compact vertical Material 3 surface that sits over the stage
- * (it never takes space away from the canvas). The grip at the top collapses the rail to just the
- * active tool; long-press the rail to move it. Tap a tool to select it; tap the selected tool again for its settings. [trailing] is pinned at the bottom (the editor puts
- * the color swatch there). [maxHeight] caps the rail so it scrolls instead of overflowing.
+ * The floating tool palette. It floats over the stage (it never takes space away from the canvas) and
+ * lives in a [DockablePanel]: drag it by any part of it, no long-press needed. It re-flows by itself
+ * depending on where you put it:
+ *  - in the open or against a left / right edge it is a vertical strip,
+ *  - against the top / bottom edge it turns into a horizontal strip,
+ *  - in a corner it rolls up and only shows the active tool (plus pinned ones and the colour).
+ * The grip still collapses / expands it by hand; tap a tool to select it, tap the selected tool again for
+ * its settings. [trailing] is pinned at the end (the editor puts the color swatch there).
  */
 @Composable
 fun ToolRail(
     selectedTool: Tool,
     onSelectTool: (Tool) -> Unit,
+    dock: DockableState,
+    containerWidth: Dp,
+    containerHeight: Dp,
     modifier: Modifier = Modifier,
-    maxHeight: Dp = Dp.Unspecified,
     activeBrush: Tool = Tool.PEN,
     onBrushClick: () -> Unit = { onSelectTool(activeBrush) },
     onToolDoubleTap: (Tool) -> Unit = {},
@@ -78,51 +92,87 @@ fun ToolRail(
             collapsed = true
         }
     }
-    val capped = if (maxHeight == Dp.Unspecified) Modifier else Modifier.heightIn(max = maxHeight)
 
-    GlassSurface(
-        modifier = modifier
-            .draggablePanel()
-            .width(56.dp)
-            .then(capped)
-            .pointerInput(Unit) {
-                // Observe only (Initial pass, nothing consumed): any touch on the rail restarts the idle timer.
-                awaitEachGesture {
-                    awaitPointerEvent(PointerEventPass.Initial)
-                    touches++
-                }
+    DockablePanel(
+        state = dock,
+        containerWidth = containerWidth,
+        containerHeight = containerHeight,
+        modifier = modifier.pointerInput(Unit) {
+            // Observe only (Initial pass, nothing consumed): any touch on the rail restarts the idle timer.
+            awaitEachGesture {
+                awaitPointerEvent(PointerEventPass.Initial)
+                touches++
             }
-    ) {
-        Column(
-            modifier = Modifier.padding(vertical = 4.dp).animateContentSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Grip: tap to collapse / expand the palette.
+        }
+    ) { layout, maxWidth, maxHeight ->
+        // A corner roll-up behaves like a minimized rail, whatever the grip says.
+        val rolled = collapsed || layout.compact
+        val scroll = rememberScrollState()
+        val grip: @Composable () -> Unit = {
             IconButton(
                 onClick = { collapsed = !collapsed },
                 modifier = Modifier.size(width = 48.dp, height = 32.dp)
             ) {
                 Icon(
                     painter = painterResource(WishyIcons.Grip),
-                    contentDescription = stringResource(if (collapsed) R.string.ui_expand_tools else R.string.ui_collapse_tools),
+                    contentDescription = stringResource(if (rolled) R.string.ui_expand_tools else R.string.ui_collapse_tools),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(20.dp).rotate(if (layout.horizontal) 90f else 0f)
                 )
             }
+        }
+        if (layout.horizontal) {
+            Row(
+                modifier = Modifier
+                    .height(56.dp)
+                    .widthIn(max = maxWidth)
+                    .padding(horizontal = 4.dp)
+                    .animateContentSize(animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                grip()
+                Row(
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .horizontalScroll(scroll, enabled = scroll.maxValue > 0),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    ToolItems(
+                        rolled, false, selectedTool, onSelectTool, onToolDoubleTap, activeShape, activeBrush,
+                        onBrushClick, mirrorMode, onMirrorClick, rulerOn, onRulerClick, pinnedTools
+                    )
+                }
+                if (trailing != null) {
+                    Box(modifier = Modifier.padding(start = 4.dp)) { trailing() }
+                }
+            }
+        } else {
             Column(
                 modifier = Modifier
-                    .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                    .width(56.dp)
+                    .heightIn(max = maxHeight)
+                    .padding(vertical = 4.dp)
+                    .animateContentSize(animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                ToolItems(
-                    collapsed, selectedTool, onSelectTool, onToolDoubleTap, activeShape, activeBrush,
-                    onBrushClick, mirrorMode, onMirrorClick, rulerOn, onRulerClick, pinnedTools
-                )
-            }
-            if (trailing != null) {
-                Box(modifier = Modifier.padding(top = 4.dp)) { trailing() }
+                grip()
+                Column(
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        // Only scrolls when the strip really overflows, so it never steals a drag meant to move the panel.
+                        .verticalScroll(scroll, enabled = scroll.maxValue > 0),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    ToolItems(
+                        rolled, true, selectedTool, onSelectTool, onToolDoubleTap, activeShape, activeBrush,
+                        onBrushClick, mirrorMode, onMirrorClick, rulerOn, onRulerClick, pinnedTools
+                    )
+                }
+                if (trailing != null) {
+                    Box(modifier = Modifier.padding(top = 4.dp)) { trailing() }
+                }
             }
         }
     }
@@ -135,6 +185,7 @@ fun ToolRail(
 @Composable
 private fun ToolItems(
     collapsed: Boolean,
+    vertical: Boolean,
     selectedTool: Tool,
     onSelectTool: (Tool) -> Unit,
     onToolDoubleTap: (Tool) -> Unit,
@@ -184,10 +235,17 @@ private fun ToolItems(
     val showMirror = onMirrorClick != null && (!collapsed || mirrorMode != MirrorMode.OFF || "mirror" in pinned)
     val showRuler = onRulerClick != null && (!collapsed || rulerOn || "ruler" in pinned)
     if (!collapsed && (onMirrorClick != null || onRulerClick != null)) {
-        HorizontalDivider(
-            modifier = Modifier.width(32.dp).padding(vertical = 2.dp),
-            color = MaterialTheme.colorScheme.outlineVariant
-        )
+        if (vertical) {
+            HorizontalDivider(
+                modifier = Modifier.width(32.dp).padding(vertical = 2.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+        } else {
+            VerticalDivider(
+                modifier = Modifier.height(32.dp).padding(horizontal = 2.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+        }
     }
     if (showMirror) {
         ToolButton(iconRes = WishyIcons.Mirror, description = mirrorMode.label, selected = mirrorMode != MirrorMode.OFF, onClick = onMirrorClick!!)
@@ -197,13 +255,16 @@ private fun ToolItems(
     }
 }
 
-private const val AutoMinimizeMs = 3000L
+private const val AutoMinimizeMs = 5000L
 
 @Preview(name = "ToolRail Light")
 @Composable
 private fun ToolRailLightPreview() {
     WishyTheme(tokens = LightTokens) {
-        ToolRail(selectedTool = Tool.PEN, onSelectTool = {})
+        ToolRail(
+            selectedTool = Tool.PEN, onSelectTool = {},
+            dock = rememberDockableState(false, 0f, 0.5f), containerWidth = 400.dp, containerHeight = 700.dp
+        )
     }
 }
 
@@ -211,6 +272,9 @@ private fun ToolRailLightPreview() {
 @Composable
 private fun ToolRailDarkPreview() {
     WishyTheme(tokens = DarkTokens) {
-        ToolRail(selectedTool = Tool.ERASER, onSelectTool = {})
+        ToolRail(
+            selectedTool = Tool.ERASER, onSelectTool = {},
+            dock = rememberDockableState(false, 0f, 0.5f), containerWidth = 400.dp, containerHeight = 700.dp
+        )
     }
 }

@@ -4,6 +4,14 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,11 +46,15 @@ import org.wishyclip.app.model.isBrush
 import org.wishyclip.app.ui.design.WishyIcons
 
 /**
- * Tool properties: a compact floating Material 3 bar that only shows what the ACTIVE tool needs
+ * Tool info / properties: a compact floating panel that only shows what the ACTIVE tool needs
  * (brush: brush / size / opacity / color; eraser: size; fill: tolerance / color; selection: transform
  * actions ...). Chips open the shared options popover ([onOpenToolOptions]) or the brush menu, so
  * the bar stays one row and never covers the canvas with sliders. It scrolls sideways on narrow
  * screens instead of clipping.
+ *
+ * It is a [DockablePanel]: drag it anywhere, and it re-flows by itself (a row at the top / bottom, a column
+ * against the left / right edge, a short rolled-up version in a corner). The editor only keeps it on screen
+ * while it is useful (see `onInteract`), so it is never a permanent bar over the canvas.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,6 +73,9 @@ fun ContextToolPanel(
     onCommitLasso: () -> Unit,
     onCancelLasso: () -> Unit,
     onDeleteLasso: () -> Unit,
+    dock: DockableState,
+    containerWidth: Dp,
+    containerHeight: Dp,
     modifier: Modifier = Modifier,
     onSelectShapeTool: ((Tool) -> Unit)? = null,
     /** Re-opens the text editor for the selected text (null hides the button). */
@@ -71,7 +86,9 @@ fun ContextToolPanel(
     onFitLasso: () -> Unit = {},
     onFillLasso: () -> Unit = {},
     onRotateLasso: () -> Unit = {},
-    onResetProportions: () -> Unit = {}
+    onResetProportions: () -> Unit = {},
+    /** Called on every touch of the panel, so the editor can keep it open while it is being used. */
+    onInteract: () -> Unit = {}
 ) {
     val scheme = MaterialTheme.colorScheme
     // Eraser and shapes adjust size right in the bar: the chip expands into a slider (no popover).
@@ -96,14 +113,14 @@ fun ContextToolPanel(
     }
 
     @Composable
-    fun QuickSizeSlider() {
+    fun QuickSizeSlider(vertical: Boolean) {
         if (quickSize) {
             WishySlider(
                 value = brushSize,
                 onValueChange = onSizeChange,
                 valueRange = 1f..100f,
                 label = "",
-                modifier = Modifier.width(168.dp)
+                modifier = Modifier.width(if (vertical) 128.dp else 168.dp)
             )
         }
     }
@@ -116,14 +133,23 @@ fun ContextToolPanel(
         )
     }
 
-    GlassSurface(modifier = modifier.draggablePanel()) {
-        Row(
-            modifier = Modifier
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+    DockablePanel(
+        state = dock,
+        containerWidth = containerWidth,
+        containerHeight = containerHeight,
+        modifier = modifier.pointerInput(Unit) {
+            // Observe only: any touch on the panel keeps it open a little longer.
+            awaitEachGesture {
+                awaitPointerEvent(PointerEventPass.Initial)
+                onInteract()
+            }
+        }
+    ) { layout, maxWidth, maxHeight ->
+        val vertical = !layout.horizontal
+        val compact = layout.compact
+        // Long sentences only fit in the wide, un-rolled layout.
+        val showHints = !vertical && !compact
+        AdaptiveStack(vertical, maxWidth, maxHeight) {
             when {
                 activeLasso != null && activeLasso.isImported -> {
                     Button(onClick = onCommitLasso) { Text(stringResource(R.string.ui_place)) }
@@ -158,31 +184,35 @@ fun ContextToolPanel(
                 }
 
                 tool.isBrush -> {
-                    AssistChip(
-                        onClick = onOpenBrushMenu,
-                        label = { Text(tool.displayName) },
-                        leadingIcon = {
-                            Icon(
-                                painter = painterResource(brushIcon(tool)),
-                                contentDescription = stringResource(R.string.ui_select_brush),
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    )
+                    if (!compact) {
+                        AssistChip(
+                            onClick = onOpenBrushMenu,
+                            label = { Text(tool.displayName) },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(brushIcon(tool)),
+                                    contentDescription = stringResource(R.string.ui_select_brush),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        )
+                    }
                     SizeChip("${brushSize.roundToInt()} px")
-                    OpacityChip()
+                    if (!compact) OpacityChip()
                     ColorSwatch(color = Color(color), onClick = onOpenColorPicker, size = 36.dp)
                 }
 
                 tool == Tool.ERASER -> {
-                    Text(
-                        text = stringResource(R.string.ui_eraser),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = scheme.onSurface,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
+                    if (showHints) {
+                        Text(
+                            text = stringResource(R.string.ui_eraser),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = scheme.onSurface,
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+                    }
                     SizeChip("${brushSize.roundToInt()} px", inline = true)
-                    QuickSizeSlider()
+                    QuickSizeSlider(vertical)
                 }
 
                 tool == Tool.FILL -> {
@@ -194,12 +224,14 @@ fun ContextToolPanel(
                 }
 
                 tool == Tool.TEXT -> {
-                    Text(
-                        text = stringResource(R.string.ui_tap_the_canvas_to_add_text),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = scheme.onSurface,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
+                    if (showHints) {
+                        Text(
+                            text = stringResource(R.string.ui_tap_the_canvas_to_add_text),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = scheme.onSurface,
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+                    }
                     ColorSwatch(color = Color(color), onClick = onOpenColorPicker, size = 36.dp)
                     OpacityChip()
                 }
@@ -224,7 +256,7 @@ fun ContextToolPanel(
                         onClick = { onSelectShapeTool?.invoke(Tool.ELLIPSE) }
                     )
                     SizeChip("${brushSize.roundToInt()} px", inline = true)
-                    QuickSizeSlider()
+                    QuickSizeSlider(vertical)
                     ColorSwatch(color = Color(color), onClick = onOpenColorPicker, size = 36.dp)
                 }
 
@@ -236,22 +268,26 @@ fun ContextToolPanel(
                         tint = scheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 8.dp).size(20.dp)
                     )
-                    Text(
-                        text = stringResource(R.string.ui_lasso_hint),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = scheme.onSurface,
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
+                    if (showHints) {
+                        Text(
+                            text = stringResource(R.string.ui_lasso_hint),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = scheme.onSurface,
+                            modifier = Modifier.padding(end = 8.dp)
+                        )
+                    }
                 }
 
                 // Eyedropper: show the colour currently held, and how to change it.
                 tool == Tool.EYEDROPPER -> {
-                    Text(
-                        text = stringResource(R.string.ui_eyedropper_hint),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = scheme.onSurface,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
+                    if (showHints) {
+                        Text(
+                            text = stringResource(R.string.ui_eyedropper_hint),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = scheme.onSurface,
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+                    }
                     ColorSwatch(color = Color(color), onClick = onOpenColorPicker, size = 36.dp)
                 }
 
@@ -265,5 +301,36 @@ fun ContextToolPanel(
                 }
             }
         }
+    }
+}
+
+/** Lays the tool chips out as a row (top / bottom, floating) or a column (against a left / right edge). */
+@Composable
+private fun AdaptiveStack(
+    vertical: Boolean,
+    maxWidth: Dp,
+    maxHeight: Dp,
+    content: @Composable () -> Unit
+) {
+    val scroll = rememberScrollState()
+    if (vertical) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 176.dp)
+                .heightIn(max = maxHeight)
+                .verticalScroll(scroll, enabled = scroll.maxValue > 0)
+                .padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) { content() }
+    } else {
+        Row(
+            modifier = Modifier
+                .widthIn(max = maxWidth)
+                .horizontalScroll(scroll, enabled = scroll.maxValue > 0)
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) { content() }
     }
 }

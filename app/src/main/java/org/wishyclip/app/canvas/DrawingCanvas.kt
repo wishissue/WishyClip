@@ -63,6 +63,9 @@ import kotlin.math.sin
 
 private const val ACCENT = 0xFF4C8DFF.toInt()
 
+/** Screen pixels per project pixel from which the canvas shows hard project pixels instead of smoothing. */
+private const val RealPixelScale = 2f
+
 /**
  * Draws the project's layers (fit to view, letterboxed) and turns pointer events into stroke
  * callbacks with pressure, stylus palm rejection and low-latency historical samples.
