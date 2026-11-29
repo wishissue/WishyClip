@@ -1,11 +1,17 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/herodark.svg">
-    <img src="assets/hero-light.svg" alt="WishyClip, a free open-source frame-by-frame animation app for Android" width="100%">
+    <img src="assets/hero-light.svg" alt="WishyClip, a free open-source frame-by-frame animation app for Android. No ads, no paywalls, no trackers." width="100%">
   </picture>
 </p>
 
-
+<p align="center">
+  <a href="#screenshots"><img src="assets/nav-screenshots.svg" height="36" alt="Screenshots"></a>
+  <a href="#features"><img src="assets/nav-features.svg" height="36" alt="Features"></a>
+  <a href="#getting-started"><img src="assets/nav-install.svg" height="36" alt="Install"></a>
+  <a href="#whats-stored-and-what-isnt"><img src="assets/nav-files.svg" height="36" alt="Your files"></a>
+  <a href="#support-the-project"><img src="assets/nav-support.svg" height="36" alt="Support"></a>
+</p>
 
 <p align="center">
   <b>A free, open-source frame-by-frame 2D animation app for Android.</b><br>
@@ -13,32 +19,20 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/platform-Android%208.0%2B-3ddc84?logo=android&logoColor=white" alt="Platform">
-  <img src="https://img.shields.io/badge/language-Kotlin-7f52ff?logo=kotlin&logoColor=white" alt="Kotlin">
-  <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285f4?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose">
-  <img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="License">
+  <a href="https://github.com/wishissue/WishyClip/releases"><img src="assets/btn-download.svg" height="56" alt="Download the APK"></a>
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/chips-dark.svg">
-    <img src="assets/chips-light.svg" alt="Native Kotlin, Jetpack Compose, zero trackers, no ads, open source" height="40">
-  </picture>
+  <a href="https://github.com/wishissue/WishyClip/releases"><img src="https://img.shields.io/github/v/release/wishissue/WishyClip?style=for-the-badge&logo=github&label=Version&color=0166FF&labelColor=001B3E" alt="Version"></a>
+  <a href="https://github.com/wishissue/WishyClip/releases"><img src="https://img.shields.io/github/downloads/wishissue/WishyClip/total?style=for-the-badge&logo=cloud&label=Downloads&color=12A38A&labelColor=00473A" alt="Downloads"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/wishissue/WishyClip/releases"><img src="https://img.shields.io/github/v/release/wishissue/WishyClip?style=for-the-badge&logo=github&label=Version&color=4B4FC9&labelColor=2A2D8F" alt="Latest Version"></a>
-  <a href="https://github.com/wishissue/WishyClip/releases"><img src="https://img.shields.io/github/downloads/wishissue/WishyClip/total?style=for-the-badge&logo=cloud&label=Downloads&color=0B5FFF&labelColor=0A3DA8" alt="Total Downloads"></a>
+  <img src="assets/stats.svg" width="100%" alt="11 brushes plus an eraser, 7 layer blend modes, 4 export formats, 20 built-in themes">
 </p>
 
-<p align="center">
-  <sub>WishyClip is free and ad-free. A tip keeps the cat fed 🐱</sub><br><br>
-  <a href="https://ko-fi.com/wishismachine"><img src="https://img.shields.io/badge/%E2%98%95-Buy%20Wishy%20a%20coffee-FFF1DC?style=for-the-badge&labelColor=FF8A65" alt="Buy Wishy a coffee on Ko-fi"></a>
-  &nbsp;
-  <a href="https://wishissue.github.io/wishy-apps/donate.html"><img src="https://img.shields.io/badge/%F0%9F%AA%99-Tip%20a%20little%20USDT-E3F6EC?style=for-the-badge&labelColor=26A17B" alt="Tip Wishy with USDT"></a>
-</p>
-
-> **Heads up:** WishyClip is an early beta and a small independent project, so some things may be rough or not work on your device. Please read [Known issues and limits](#known-issues-and-limits) and [tell me](#contact-and-bug-reports) if you hit a problem.
+> [!NOTE]
+> WishyClip is an early beta and a small independent project, so some things may be rough or not work on your device. Please read [Known issues and limits](#known-issues-and-limits) and [tell me](#contact-and-bug-reports) if you hit a problem.
 >
 > *WishyClip is not affiliated with or endorsed by FlipaClip or Vblast.*
 
@@ -50,32 +44,32 @@
 </p>
 
 <a id="screenshots"></a>
-## <img src="assets/shape-1.svg" height="26" align="top"> Screenshots
+## <img src="assets/icons/section-screenshots.svg" width="36" height="36" align="top"> Screenshots
 
-<div align="center">
-<table align="center">
+<table>
   <tr>
-    <td align="center"><b>Home</b><br><img src="images/home.png" width="230" alt="Project list"></td>
-    <td align="center"><b>New project</b><br><img src="images/projectsettings.png" width="230" alt="New project screen"></td>
-    <td align="center"><b>Editor and timeline</b><br><img src="images/editor.png" width="230" alt="Editor with onion skin"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Brushes</b><br><img src="images/brushes.png" width="230" alt="Brush picker"></td>
-    <td align="center"><b>Text and fonts</b><br><img src="images/text.png" width="230" alt="Text editor"></td>
-    <td align="center"><b>Themes and settings</b><br><img src="images/settings.png" width="230" alt="Settings"></td>
+    <td width="33%" align="center"><b>Home</b><br><img src="images/home.png" width="100%" alt="Project list"></td>
+    <td width="33%" align="center"><b>Editor and onion skin</b><br><img src="images/editor2.png" width="100%" alt="Editor with onion skin and the tool dock"></td>
+    <td width="33%" align="center"><b>Brushes</b><br><img src="images/brushes.png" width="100%" alt="Brush picker"></td>
   </tr>
 </table>
-</div>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
-    <img src="assets/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
+<details>
+<summary><b>More screenshots</b></summary>
+<br>
+
+<table>
+  <tr>
+    <td width="33%" align="center"><b>New project</b><br><img src="images/projectsettings.png" width="100%" alt="New project screen"></td>
+    <td width="33%" align="center"><b>Text and fonts</b><br><img src="images/text.png" width="100%" alt="Text editor"></td>
+    <td width="33%" align="center"><b>Themes and settings</b><br><img src="images/settings.png" width="100%" alt="Settings"></td>
+  </tr>
+</table>
+
+</details>
 
 <a id="why-wishy"></a>
-## <img src="assets/shape-2.svg" height="26" align="top"> Why Wishy?
+## <img src="assets/icons/section-why.svg" width="36" height="36" align="top"> Why Wishy?
 
 Animation apps tend to be either locked behind a subscription or full of ads. WishyClip gives you a canvas, a timeline and the tools you need, and nothing else.
 
@@ -92,9 +86,48 @@ Animation apps tend to be either locked behind a subscription or full of ads. Wi
 </p>
 
 <a id="features"></a>
-## <img src="assets/shape-3.svg" height="26" align="top"> Features
+## <img src="assets/icons/section-features.svg" width="36" height="36" align="top"> Features
 
-### Drawing and tools
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <img src="assets/icons/brushes.svg" width="68" height="68" alt=""><br>
+      <b>11 brushes</b><br>
+      Pen, pencil, ink, watercolour, chalk, pixel and more.
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="assets/icons/onion.svg" width="68" height="68" alt=""><br>
+      <b>Frames and onion skin</b><br>
+      See the previous frame as a ghost while you draw.
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="assets/icons/layers.svg" width="68" height="68" alt=""><br>
+      <b>Layers</b><br>
+      Reorder, lock, merge and pick from 7 blend modes.
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <img src="assets/icons/audio.svg" width="68" height="68" alt=""><br>
+      <b>Audio</b><br>
+      Import a file or record your voice on the timeline.
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="assets/icons/export.svg" width="68" height="68" alt=""><br>
+      <b>Export</b><br>
+      MP4, GIF, PNG sequence or a single frame.
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="assets/icons/import.svg" width="68" height="68" alt=""><br>
+      <b>Bring your own</b><br>
+      Import brush packs, fonts and themes.
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><b>Drawing and tools</b></summary>
+<br>
 
 | Feature | Details |
 | --- | --- |
@@ -110,11 +143,13 @@ Animation apps tend to be either locked behind a subscription or full of ads. Wi
 | **Ruler** | A movable, rotatable straight edge that strokes snap to |
 | **Canvas view** | Pinch zoom, pan and rotate, rotate-90 buttons and reset view |
 
-### Layers
+</details>
+
+<details>
+<summary><b>Layers and animation</b></summary>
+<br>
 
 Add, delete, reorder, hide, lock, set opacity and **merge down**. Each layer has a blend mode: Normal, Multiply, Screen, Overlay, Darken, Lighten or Add.
-
-### Animation
 
 - **Frame timeline:** add, duplicate, delete, reorder, copy and paste frames, and set how long each frame is held.
 - **Onion skin:** see the previous frame as a ghost while you draw.
@@ -122,11 +157,13 @@ Add, delete, reorder, hide, lock, set opacity and **merge down**. Each layer has
 - **Import as frames:** bring in images or a video clip.
 - **Canvas presets:** Square 1:1, Landscape 16:9 and Portrait 9:16 (all 1080p), or a custom size.
 
-### Audio
+</details>
+
+<details>
+<summary><b>Audio and export</b></summary>
+<br>
 
 Import an audio file or record your voice at the playhead (Audio > *Record voice*, up to 10 minutes per recording, the microphone permission is asked on first use). Then trim it (start and length sliders; the sound file itself is never cut), split it at the playhead, change its volume and line it up on the timeline. Multiple tracks are supported. A clip is anchored to a position on the timeline, so inserting or deleting frames before it does not move it.
-
-### Export
 
 | Format | Output |
 | --- | --- |
@@ -137,21 +174,20 @@ Import an audio file or record your voice at the playhead (Audio > *Record voice
 
 Exports run in a foreground service with a progress notification, so you can leave the app while it works.
 
-### Brushes, themes and layout
+</details>
+
+<details>
+<summary><b>Brushes, themes and layout</b></summary>
+<br>
 
 - **Brush import:** `.wbrush`, Krita `.kpp` and `.bundle`, Photoshop `.abr`, GIMP `.gbr` and `.gih`, and Procreate `.brush` and `.brushset`. See [`BRUSHES.md`](BRUSHES.md) for how the brush engine works.
-- **Themes:** Cloud, Midnight, Flip Dark, AMOLED Black, Candy, Light and Dark, plus a theme editor and **JSON theme import**.
+- **Themes:** 20 built in, including Indigo (the default, which follows your system light or dark setting), Wishy Blue, Wishy, Coral, Material You, Cloud, Midnight, Flip Dark, AMOLED Black, Candy, Light and Dark, plus a theme editor and **JSON theme import**.
 - **Layouts:** portrait and landscape, with a **left-handed mode**.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
-    <img src="assets/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
+</details>
 
 <a id="finding-your-way-around-the-editor"></a>
-## <img src="assets/shape-4.svg" height="26" align="top"> Finding your way around the editor
+## <img src="assets/icons/section-controls.svg" width="36" height="36" align="top"> Finding your way around the editor
 
 | Button | What it does |
 | --- | --- |
@@ -159,11 +195,11 @@ Exports run in a foreground service with a progress notification, so you can lea
 | **Undo / Redo** | Step through your history |
 | **Layers** (stack icon, top bar) | Open the layer panel |
 | **⋮** (top bar) | More options |
-| **Tool dock** (bottom) | Brush, eraser, lasso, fill, line, text and more. Tap the brush button to open the brush picker, which also has **Import brushes** |
+| **Tool dock** (left side, or right in left-handed mode; drag to move it) | Brush, eraser, lasso, fill, line, text and more. Tap the brush button to open the brush picker, which also has **Import brushes** |
 | **Colour circle** | Open the colour picker |
 | **▶ / ⏮ / ⏭** | Play, previous frame, next frame |
 | **Onion skin** button | Show or hide the previous-frame ghost |
-| **Duplicate / delete frame** buttons | Copy or remove the current frame |
+| **⋮** (timeline) | Duplicate, copy, cut, paste, move or delete the current frame, manage audio tracks and set the frame rate |
 | **+** in the frame strip | Add a new frame |
 | **+** next to *Audio* | Add an audio track |
 
@@ -175,23 +211,25 @@ Exports run in a foreground service with a progress notification, so you can lea
 </p>
 
 <a id="getting-started"></a>
-## <img src="assets/shape-5.svg" height="26" align="top"> Getting started
+## <img src="assets/icons/section-start.svg" width="36" height="36" align="top"> Getting started
 
 ### Easiest: download the APK
 
-Grab an APK from the [Releases page](https://github.com/wishissue/WishyClip/releases) and open it on your phone. Android will ask you to allow installs from your browser or file manager the first time.
+Grab the latest APK from the [Releases page](https://github.com/wishissue/WishyClip/releases) and open it on your phone. There is one universal file for every device, named `WishyClip-<version>.apk`, with a `.sha256` checksum next to it. Android will ask you to allow installs from your browser or file manager the first time.
 
-| File | Use it on |
-| --- | --- |
-| `WishyClip-1.1.0-arm64-v8a-release.apk` | Almost all modern phones and tablets (64-bit ARM) |
-| `WishyClip-1.1.0-armeabi-v7a-release.apk` | Older 32-bit ARM devices |
-| `WishyClip-1.1.0-universal-release.apk` | Any architecture (larger file) |
+<details>
+<summary><b>Install over USB</b></summary>
+<br>
 
-### Let GitHub build it for you
+```
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
 
-The release workflow (`.github/workflows/release.yml`) builds, signs and publishes release APKs on pushes to `main`.
+</details>
 
-### Build it yourself
+<details>
+<summary><b>Build it yourself</b></summary>
+<br>
 
 Requirements: **Android Studio Ladybug (2024.2.1) or newer** (needed by Android Gradle Plugin 8.7.3) and **JDK 17**.
 
@@ -204,13 +242,17 @@ cd WishyClip
 ./gradlew lintDebug            # Android lint
 ```
 
-Release builds (`./gradlew assembleRelease`) are shrunk and split per CPU architecture. They are only signed if you provide a `keystore.properties` file and a `keystore/` folder, which are git-ignored. Without them the release APK is unsigned and will not install, so use `assembleDebug` for a quick local build.
+Release builds (`./gradlew assembleRelease`) are shrunk. They are only signed if you provide a keystore, either through a git-ignored `keystore.properties` file or the `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` environment variables. Without it the release APK is unsigned and will not install, so use `assembleDebug` for a quick local build.
 
-### Install over USB
+</details>
 
-```
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
+<details>
+<summary><b>Let GitHub build it for you</b></summary>
+<br>
+
+The release workflow (`.github/workflows/release.yml`) builds, signs and publishes a universal release APK on every push to `main`. It needs the repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`.
+
+</details>
 
 <p align="center">
   <picture>
@@ -220,21 +262,14 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 </p>
 
 <a id="compatibility"></a>
-## <img src="assets/shape-6.svg" height="26" align="top"> Compatibility
+## <img src="assets/icons/section-compat.svg" width="36" height="36" align="top"> Compatibility
 
 - **Android 8.0 (API 26) and newer.** Built against Android 15 (API 35).
 - **Portrait and landscape.** The editor has a layout for each, and rotating the device does not restart the app.
-- **Permissions:** notifications and a foreground service (for export progress), and storage write access on Android 8 to 9 only (to save exports). Internet, used only for the update check and for downloading an update you accept; and permission to ask Android to install that update.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
-    <img src="assets/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
+- **Permissions:** notifications and a foreground service (for export progress), and storage write access on Android 8 to 9 only (to save exports); the microphone, asked for only when you record your voice. Internet, used only for the update check and for downloading an update you accept; and permission to ask Android to install that update.
 
 <a id="whats-stored-and-what-isnt"></a>
-## <img src="assets/shape-7.svg" height="26" align="top"> What's stored, and what isn't
+## <img src="assets/icons/section-stored.svg" width="36" height="36" align="top"> What's stored, and what isn't
 
 **Your projects live in a folder you choose, not inside the app.** When you create your first project (or in
 Settings > Project folder) WishyClip asks you to pick a folder, for example `Documents/WishyClip`. Every
@@ -271,22 +306,15 @@ Nothing is uploaded anywhere by WishyClip. There are no accounts, no cloud sync 
 crash-reporting SDKs. (If you choose a folder that another app syncs, such as a cloud drive, that app does the
 syncing.) See [`PRIVACY.md`](PRIVACY.md) for the full policy.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
-    <img src="assets/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
-
 <a id="updates-and-releases"></a>
-## <img src="assets/shape-8.svg" height="26" align="top"> Updates and releases
+## <img src="assets/icons/section-updates.svg" width="36" height="36" align="top"> Updates and releases
 
 The app checks GitHub for a newer release when it starts. If there is one, a dialog offers **Update** or **Later**; *Later* simply asks again the next time the app opens. **Update** downloads the new APK, checks the checksum and that it is signed with the same key as the installed app, and then hands it to Android's installer (Android asks once for permission to install from this app). Your projects live in your project folder, so even if an update ever cannot be installed in place, installing the new version and choosing the same folder brings every project back.
 
 Release builds are signed by GitHub Actions using repository secrets; keys are never committed to git.
 
 <a id="under-the-hood"></a>
-## <img src="assets/shape-9.svg" height="26" align="top"> Under the hood
+## <img src="assets/icons/section-hood.svg" width="36" height="36" align="top"> Under the hood
 
 | Layer | Choice |
 | --- | --- |
@@ -299,7 +327,9 @@ Release builds are signed by GitHub Actions using repository secrets; keys are n
 | **Images** | Coil |
 | **Tests** | JUnit and Robolectric unit tests for the canvas, brushes, data layer and exporter |
 
-### Where things live
+<details>
+<summary><b>Where things live</b></summary>
+<br>
 
 | Package | Responsibility |
 | --- | --- |
@@ -311,7 +341,11 @@ Release builds are signed by GitHub Actions using repository secrets; keys are n
 | `model/` | Tools, blend modes, mirror modes, presets |
 | `ui/` | Design system, components and screens |
 
-### Developer notes
+</details>
+
+<details>
+<summary><b>Developer notes</b></summary>
+<br>
 
 - **Toolchain:** Gradle 8.9, Android Gradle Plugin 8.7.3, Kotlin 2.0.21, Compose BOM 2024.12.01, compile and target SDK 35, min SDK 26.
 - **Architecture:** MVVM. `EditorViewModel` owns the editor state, and screens are Compose functions in `ui/screens/`.
@@ -319,15 +353,10 @@ Release builds are signed by GitHub Actions using repository secrets; keys are n
 - **Adding brush formats:** see [`BRUSHES.md`](BRUSHES.md).
 - **Contributing:** see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
-    <img src="assets/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
+</details>
 
 <a id="known-issues-and-limits"></a>
-## <img src="assets/shape-1.svg" height="26" align="top"> Known issues and limits
+## <img src="assets/icons/section-issues.svg" width="36" height="36" align="top"> Known issues and limits
 
 Being upfront about what can go wrong:
 
@@ -354,14 +383,14 @@ Being upfront about what can go wrong:
 </p>
 
 <a id="support-the-project"></a>
-## <img src="assets/shape-2.svg" height="26" align="top"> Support the project
+## <img src="assets/icons/section-support.svg" width="36" height="36" align="top"> Support the project
 
-WishyClip is free, has no ads and no tracking, and is built in spare time. If it is useful to you, a tip helps me keep it going. It is completely optional.
+WishyClip is free, has no ads and no tracking, and is built in spare time. If it is useful to you, a tip helps me keep it going and keeps the cat fed. It is completely optional.
 
 <p align="center">
-  <a href="https://ko-fi.com/wishismachine"><img src="https://img.shields.io/badge/%E2%98%95-Buy%20Wishy%20a%20coffee-FFF1DC?style=for-the-badge&labelColor=FF8A65" alt="Buy Wishy a coffee on Ko-fi"></a>
+  <a href="https://ko-fi.com/wishismachine"><img src="assets/btn-coffee.svg" height="48" alt="Buy Wishy a coffee on Ko-fi"></a>
   &nbsp;
-  <a href="https://wishissue.github.io/wishy-apps/donate.html"><img src="https://img.shields.io/badge/%F0%9F%AA%99-Tip%20a%20little%20USDT-E3F6EC?style=for-the-badge&labelColor=26A17B" alt="Tip Wishy with USDT"></a>
+  <a href="https://wishissue.github.io/wishy-apps/donate.html"><img src="assets/btn-usdt.svg" height="48" alt="Tip Wishy with USDT"></a>
 </p>
 
 The crypto page has QR codes and a copy button for each network. You can also use the addresses below directly.
@@ -378,7 +407,7 @@ Only send **USDT** on the matching network. Funds sent on a different network ca
 
 </details>
 
-Not able to donate? Starring the repo and sharing it with a friend helps just as much.
+<p align="center">Not able to donate? Starring the repo and sharing it with a friend helps just as much.</p>
 
 <p align="center">
   <picture>
@@ -388,7 +417,7 @@ Not able to donate? Starring the repo and sharing it with a friend helps just as
 </p>
 
 <a id="contact-and-bug-reports"></a>
-## <img src="assets/shape-3.svg" height="26" align="top"> Contact and bug reports
+## <img src="assets/icons/section-contact.svg" width="36" height="36" align="top"> Contact and bug reports
 
 Something not working on your device? I want to hear about it.
 
@@ -403,19 +432,13 @@ A good bug report includes:
 
 Ideas, brush packs, themes and pull requests are welcome too. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) first. For security problems, see [`SECURITY.md`](SECURITY.md).
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
-    <img src="assets/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
-
 <a id="credits-and-licenses"></a>
-## <img src="assets/shape-4.svg" height="26" align="top"> Credits and licenses
+## <img src="assets/icons/section-credits.svg" width="36" height="36" align="top"> Credits and licenses
 
 - Code: [Apache License 2.0](LICENSE)
 - Libraries: AndroidX, Jetpack Compose, Room, Media3 ExoPlayer, Coil and Kotlin Coroutines (Apache-2.0)
-- Icons: Material Symbols Rounded (Apache 2.0)
+- Icons: Material Symbols Rounded (Apache 2.0), also used in the README artwork under `assets/` ([license copy](assets/icons/LICENSES/MATERIAL_SYMBOLS_LICENSE.txt))
+- README style inspired by [Orion Store](https://github.com/RookieEnough/Orion-Store) by RookieEnough
 - Fonts: Plus Jakarta Sans and Bagel Fat One (SIL OFL 1.1), Inter (SIL OFL 1.1)
 - App and design: made by [WishIssue](https://github.com/wishissue) (including the Wishy Blue palette and typography)
 
@@ -423,11 +446,13 @@ See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and [`ATTRIBUTIONS.md`](A
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
-    <img src="assets/divider-light.svg" alt="" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg">
+    <img src="assets/footer-light.svg" alt="WishyClip: made for people who love to draw." width="100%">
   </picture>
 </p>
 
 <p align="center">
-  Made for people who love to draw. 🐱
+  <a href="https://github.com/wishissue/WishyClip">GitHub repository</a> ·
+  <a href="https://github.com/wishissue/WishyClip/releases">Releases</a> ·
+  <a href="https://github.com/wishissue/WishyClip/issues">Issues</a>
 </p>
