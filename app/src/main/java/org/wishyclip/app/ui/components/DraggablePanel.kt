@@ -13,6 +13,8 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -30,11 +32,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.AwaitPointerEventScope
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerId
-import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -54,7 +51,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.wishyclip.app.ui.design.WishyTheme
-import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -367,19 +363,20 @@ fun DockablePanel(
 private fun Modifier.dockDrag(state: DockableState, scope: CoroutineScope): Modifier =
     pointerInput(state) {
         awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val down = awaitFirstDown(requireUnconsumed = false)
             val tracker = VelocityTracker()
             // Local positions move together with the panel, so velocity is tracked on the summed deltas.
             var travelled = Offset.Zero
             tracker.addPosition(down.uptimeMillis, travelled)
 
-            // Intercept touch slop on Initial pass so child components (buttons, scrollables) don't steal the drag.
-            val slop = awaitTouchSlopOnInitialPass(down.id) { change ->
+            // Touch gestures inside child components (lists, scrollables, sliders) win.
+            // Dragging on header/background moves the panel.
+            val slop = awaitTouchSlopOrCancellation(down.id) { change, _ ->
                 change.consume()
             } ?: return@awaitEachGesture
 
             state.beginDrag()
-            val finished = dragOnInitialPass(slop.id) { change ->
+            val finished = drag(slop.id) { change ->
                 val delta = change.positionChange()
                 travelled += delta
                 tracker.addPosition(change.uptimeMillis, travelled)
@@ -391,52 +388,6 @@ private fun Modifier.dockDrag(state: DockableState, scope: CoroutineScope): Modi
         }
     }
 
-private suspend fun AwaitPointerEventScope.awaitTouchSlopOnInitialPass(
-    pointerId: PointerId,
-    onTouchSlopReached: (PointerInputChange) -> Unit
-): PointerInputChange? {
-    var pointer = pointerId
-    val touchSlop = viewConfiguration.touchSlop
-    var totalDx = 0f
-    var totalDy = 0f
-
-    while (true) {
-        val event = awaitPointerEvent(pass = PointerEventPass.Initial)
-        val change = event.changes.firstOrNull { it.id == pointer } ?: return null
-        if (change.changedToUpIgnoreConsumed()) {
-            val other = event.changes.firstOrNull { it.pressed }
-            if (other == null) return null
-            pointer = other.id
-        } else {
-            val delta = change.positionChange()
-            totalDx += delta.x
-            totalDy += delta.y
-            if (hypot(totalDx, totalDy) >= touchSlop) {
-                onTouchSlopReached(change)
-                return change
-            }
-        }
-    }
-}
-
-private suspend fun AwaitPointerEventScope.dragOnInitialPass(
-    pointerId: PointerId,
-    onDrag: (PointerInputChange) -> Unit
-): Boolean {
-    var pointer = pointerId
-    while (true) {
-        val event = awaitPointerEvent(pass = PointerEventPass.Initial)
-        val change = event.changes.firstOrNull { it.id == pointer } ?: return false
-        if (change.changedToUpIgnoreConsumed()) {
-            val other = event.changes.firstOrNull { it.pressed }
-            if (other == null) return true
-            pointer = other.id
-        } else {
-            onDrag(change)
-        }
-    }
-}
-
 // ---------------------------------------------------------------------------------------------
 // Popovers (brush menu, tool options, layers): drag anywhere, open next to what spawned them
 // ---------------------------------------------------------------------------------------------
@@ -445,6 +396,9 @@ private suspend fun AwaitPointerEventScope.dragOnInitialPass(
  * Draggable popover: grab it anywhere and it follows the finger straight away (no long-press), never
  * leaving its parent. With [spawn] the popover first opens at a computed spot (see [spawnBeside] /
  * [spawnAtCorner]) instead of wherever the layout put it.
+ *
+ * Child scrollable containers (e.g. layer lists, sliders, filter chips) process gestures first;
+ * dragging on title header, grip, or background moves the popover window.
  */
 @Composable
 fun Modifier.draggablePanel(
@@ -473,10 +427,11 @@ fun Modifier.draggablePanel(
         }
         .pointerInput(Unit) {
             awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                val slop = awaitTouchSlopOnInitialPass(down.id) { change -> change.consume() }
-                    ?: return@awaitEachGesture
-                dragOnInitialPass(slop.id) { change ->
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val slop = awaitTouchSlopOrCancellation(down.id) { change, _ ->
+                    change.consume()
+                } ?: return@awaitEachGesture
+                drag(slop.id) { change ->
                     val delta = change.positionChange()
                     var dx = delta.x
                     var dy = delta.y

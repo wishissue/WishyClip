@@ -114,12 +114,23 @@ fun BrushMenu(
                 .padding(tokens.spaceMedium),
             verticalArrangement = Arrangement.spacedBy(tokens.spaceSmall)
         ) {
-            Text(
-                text = stringResource(R.string.ui_brushes),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = tokens.onSurface
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    painter = painterResource(WishyIcons.Grip),
+                    contentDescription = null,
+                    tint = tokens.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = stringResource(R.string.ui_brushes),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = tokens.onSurface
+                )
+            }
 
             LazyColumn(
                 modifier = Modifier

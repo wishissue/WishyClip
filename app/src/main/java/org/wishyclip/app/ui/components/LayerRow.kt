@@ -163,7 +163,7 @@ fun LayerRow(
                             )
                         }
                         DropdownMenuItem(
-                            text = { Text(if (layer.locked) "Unlock layer" else "Lock layer") },
+                            text = { Text(if (layer.locked) stringResource(R.string.ui_unlock_layer) else stringResource(R.string.ui_lock_layer)) },
                             onClick = { menuOpen = false; onToggleLock(!layer.locked) }
                         )
                         DropdownMenuItem(

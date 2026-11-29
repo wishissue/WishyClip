@@ -125,6 +125,12 @@ private fun LayerPanelBody(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Icon(
+                painter = painterResource(WishyIcons.Grip),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(end = 8.dp).size(18.dp)
+            )
             Text(
                 text = stringResource(R.string.ui_layers),
                 style = MaterialTheme.typography.titleMedium,

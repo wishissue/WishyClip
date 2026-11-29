@@ -90,7 +90,9 @@
     <string name="ui_eyedropper_hint">Tap the canvas to pick a colour</string>
     <string name="ui_fill_tolerance">Fill Tolerance</string>
     <string name="ui_tap_the_canvas_to_add_text">Tap the canvas to add text</string>
-    <string name="ui_add_layer">+ Add Layer</string>
+    <string name="ui_add_layer">Add Layer</string>
+    <string name="ui_lock_layer">Lock layer</string>
+    <string name="ui_unlock_layer">Unlock layer</string>
     <string name="ui_import_image">Import image</string>
     <string name="ui_merge_down">Merge down</string>
     <string name="ui_copy_frame">Copy Frame</string>
@@ -145,7 +147,7 @@
     <string name="ui_add_audio_file">Add audio file</string>
     <string name="ui_type_here">Type here</string>
     <string name="ui_font">Font</string>
-    <string name="ui_import_fonts_ttf_otf">+ Import fonts (.ttf / .otf)</string>
+    <string name="ui_import_fonts_ttf_otf">Import fonts (.ttf / .otf)</string>
     <string name="ui_my_animations">My animations</string>
     <string name="ui_new_animation">New animation</string>
     <string name="ui_let_s_make_something">Let\'s make something!</string>
