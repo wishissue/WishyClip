@@ -5,10 +5,7 @@
   </picture>
 </p>
 
-<p align="center">
-  <a href="https://github.com/wishissue/WishyClip/stargazers"><img src="https://img.shields.io/github/stars/wishissue/WishyClip?style=flat-square&logo=github&color=4B4FC9&labelColor=EBE8F4" alt="Stars"></a>
-  <a href="https://github.com/wishissue/WishyClip/network/members"><img src="https://img.shields.io/github/forks/wishissue/WishyClip?style=flat-square&logo=github&color=0B5FFF&labelColor=EBE8F4" alt="Forks"></a>
-</p>
+
 
 <p align="center">
   <b>A free, open-source frame-by-frame 2D animation app for Android.</b><br>
