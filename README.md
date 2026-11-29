@@ -1,8 +1,14 @@
 <p align="center">
-  <img src="images/icon.png" alt="WishyClip logo" width="140">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <img src="assets/hero-light.svg" alt="WishyClip, a free open-source frame-by-frame animation app for Android" width="100%">
+  </picture>
 </p>
 
-<h1 align="center">WishyClip</h1>
+<p align="center">
+  <a href="https://github.com/wishissue/WishyClip/stargazers"><img src="https://img.shields.io/github/stars/wishissue/WishyClip?style=flat-square&logo=github&color=4B4FC9&labelColor=EBE8F4" alt="Stars"></a>
+  <a href="https://github.com/wishissue/WishyClip/network/members"><img src="https://img.shields.io/github/forks/wishissue/WishyClip?style=flat-square&logo=github&color=0B5FFF&labelColor=EBE8F4" alt="Forks"></a>
+</p>
 
 <p align="center">
   <b>A free, open-source frame-by-frame 2D animation app for Android.</b><br>
@@ -17,6 +23,18 @@
 </p>
 
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/chips-dark.svg">
+    <img src="assets/chips-light.svg" alt="Native Kotlin, Jetpack Compose, zero trackers, no ads, open source" height="40">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/wishissue/WishyClip/releases"><img src="https://img.shields.io/github/v/release/wishissue/WishyClip?style=for-the-badge&logo=github&label=Version&color=4B4FC9&labelColor=2A2D8F" alt="Latest Version"></a>
+  <a href="https://github.com/wishissue/WishyClip/releases"><img src="https://img.shields.io/github/downloads/wishissue/WishyClip/total?style=for-the-badge&logo=cloud&label=Downloads&color=0B5FFF&labelColor=0A3DA8" alt="Total Downloads"></a>
+</p>
+
+<p align="center">
   <sub>WishyClip is free and ad-free. A tip keeps the cat fed 🐱</sub><br><br>
   <a href="https://ko-fi.com/wishismachine"><img src="https://img.shields.io/badge/%E2%98%95-Buy%20Wishy%20a%20coffee-FFF1DC?style=for-the-badge&labelColor=FF8A65" alt="Buy Wishy a coffee on Ko-fi"></a>
   &nbsp;
@@ -27,9 +45,15 @@
 >
 > *WishyClip is not affiliated with or endorsed by FlipaClip or Vblast.*
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img src="assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
 
-## Screenshots
+<a id="screenshots"></a>
+## <img src="assets/shape-1.svg" height="26" align="top"> Screenshots
 
 <div align="center">
 <table align="center">
@@ -46,9 +70,15 @@
 </table>
 </div>
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img src="assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
 
-## Why Wishy?
+<a id="why-wishy"></a>
+## <img src="assets/shape-2.svg" height="26" align="top"> Why Wishy?
 
 Animation apps tend to be either locked behind a subscription or full of ads. WishyClip gives you a canvas, a timeline and the tools you need, and nothing else.
 
@@ -57,9 +87,15 @@ Animation apps tend to be either locked behind a subscription or full of ads. Wi
 - **Built for drawing.** Stylus pressure, optional palm rejection, a stabilizer and motion-predicted, low-latency input.
 - **Bring your own stuff.** Import brush packs, fonts and themes from other apps and communities.
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img src="assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
 
-## Features
+<a id="features"></a>
+## <img src="assets/shape-3.svg" height="26" align="top"> Features
 
 ### Drawing and tools
 
@@ -110,9 +146,15 @@ Exports run in a foreground service with a progress notification, so you can lea
 - **Themes:** Cloud, Midnight, Flip Dark, AMOLED Black, Candy, Light and Dark, plus a theme editor and **JSON theme import**.
 - **Layouts:** portrait and landscape, with a **left-handed mode**.
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img src="assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
 
-## Finding your way around the editor
+<a id="finding-your-way-around-the-editor"></a>
+## <img src="assets/shape-4.svg" height="26" align="top"> Finding your way around the editor
 
 | Button | What it does |
 | --- | --- |
@@ -128,9 +170,15 @@ Exports run in a foreground service with a progress notification, so you can lea
 | **+** in the frame strip | Add a new frame |
 | **+** next to *Audio* | Add an audio track |
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img src="assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
 
-## Getting started
+<a id="getting-started"></a>
+## <img src="assets/shape-5.svg" height="26" align="top"> Getting started
 
 ### Easiest: download the APK
 
@@ -167,17 +215,29 @@ Release builds (`./gradlew assembleRelease`) are shrunk and split per CPU archit
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img src="assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
 
-## Compatibility
+<a id="compatibility"></a>
+## <img src="assets/shape-6.svg" height="26" align="top"> Compatibility
 
 - **Android 8.0 (API 26) and newer.** Built against Android 15 (API 35).
 - **Portrait and landscape.** The editor has a layout for each, and rotating the device does not restart the app.
 - **Permissions:** notifications and a foreground service (for export progress), and storage write access on Android 8 to 9 only (to save exports). Internet, used only for the update check and for downloading an update you accept; and permission to ask Android to install that update.
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img src="assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
 
-## What's stored, and what isn't
+<a id="whats-stored-and-what-isnt"></a>
+## <img src="assets/shape-7.svg" height="26" align="top"> What's stored, and what isn't
 
 **Your projects live in a folder you choose, not inside the app.** When you create your first project (or in
 Settings > Project folder) WishyClip asks you to pick a folder, for example `Documents/WishyClip`. Every
@@ -214,15 +274,22 @@ Nothing is uploaded anywhere by WishyClip. There are no accounts, no cloud sync 
 crash-reporting SDKs. (If you choose a folder that another app syncs, such as a cloud drive, that app does the
 syncing.) See [`PRIVACY.md`](PRIVACY.md) for the full policy.
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img src="assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
 
-## Updates and releases
+<a id="updates-and-releases"></a>
+## <img src="assets/shape-8.svg" height="26" align="top"> Updates and releases
 
 The app checks GitHub for a newer release when it starts. If there is one, a dialog offers **Update** or **Later**; *Later* simply asks again the next time the app opens. **Update** downloads the new APK, checks the checksum and that it is signed with the same key as the installed app, and then hands it to Android's installer (Android asks once for permission to install from this app). Your projects live in your project folder, so even if an update ever cannot be installed in place, installing the new version and choosing the same folder brings every project back.
 
 Release builds are signed by GitHub Actions using repository secrets; keys are never committed to git.
 
-## Under the hood
+<a id="under-the-hood"></a>
+## <img src="assets/shape-9.svg" height="26" align="top"> Under the hood
 
 | Layer | Choice |
 | --- | --- |
@@ -255,9 +322,15 @@ Release builds are signed by GitHub Actions using repository secrets; keys are n
 - **Adding brush formats:** see [`BRUSHES.md`](BRUSHES.md).
 - **Contributing:** see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img src="assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
 
-## Known issues and limits
+<a id="known-issues-and-limits"></a>
+## <img src="assets/shape-1.svg" height="26" align="top"> Known issues and limits
 
 Being upfront about what can go wrong:
 
@@ -276,9 +349,15 @@ Being upfront about what can go wrong:
 - Imported brush packs come from many sources, and some may not import or may look different from the original app.
 - Very long video imports are limited to a maximum number of frames so a clip cannot fill your device.
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img src="assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
 
-## Support the project
+<a id="support-the-project"></a>
+## <img src="assets/shape-2.svg" height="26" align="top"> Support the project
 
 WishyClip is free, has no ads and no tracking, and is built in spare time. If it is useful to you, a tip helps me keep it going. It is completely optional.
 
@@ -304,9 +383,15 @@ Only send **USDT** on the matching network. Funds sent on a different network ca
 
 Not able to donate? Starring the repo and sharing it with a friend helps just as much.
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img src="assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
 
-## Contact and bug reports
+<a id="contact-and-bug-reports"></a>
+## <img src="assets/shape-3.svg" height="26" align="top"> Contact and bug reports
 
 Something not working on your device? I want to hear about it.
 
@@ -321,9 +406,15 @@ A good bug report includes:
 
 Ideas, brush packs, themes and pull requests are welcome too. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) first. For security problems, see [`SECURITY.md`](SECURITY.md).
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img src="assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
 
-## Credits and licenses
+<a id="credits-and-licenses"></a>
+## <img src="assets/shape-4.svg" height="26" align="top"> Credits and licenses
 
 - Code: [Apache License 2.0](LICENSE)
 - Libraries: AndroidX, Jetpack Compose, Room, Media3 ExoPlayer, Coil and Kotlin Coroutines (Apache-2.0)
@@ -333,7 +424,12 @@ Ideas, brush packs, themes and pull requests are welcome too. Read [`CONTRIBUTIN
 
 See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and [`ATTRIBUTIONS.md`](ATTRIBUTIONS.md) for the full accounting.
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img src="assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
 
 <p align="center">
   Made for people who love to draw. 🐱
