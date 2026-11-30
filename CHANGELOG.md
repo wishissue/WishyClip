@@ -1,10 +1,15 @@
 # Changelog
 
+## Unreleased
+- **Select tool rework.** The Lasso now selects without changing the drawing. Outline an area, then use **Move** (the old lift, drag, resize and rotate behaviour; dragging inside the outline also moves it), **Cut** (copies the area and erases it, one undo step), **Copy** (copies without erasing) or **Paste** (puts the copy on the selected layer of the current frame, where it was copied from, and lets you move it before placing it with Done). The copy is kept when you change frame or layer, so a part of a drawing can be carried to the next frame. Deselect drops the outline.
+- **Rectangle selection.** A new selection mode next to Freeform: drag a box over the area. Works with Move, Cut, Copy and Paste.
+- **Fix:** a project imported from the project folder showed no thumbnail in the app, although `thumbnail.png` was in the folder. The import now copies it into the app, and a missing or unreadable thumbnail no longer matters.
+
 ## [1.2.0] - 2026-11-28
 - Wishy look, by [WishIssue](https://github.com/wishissue): four new themes (**Wishy Blue**, **Wishy Blue Dark**, **Wishy Blue Dusk**, **Wishy Blue OLED**, logo blue `#0166FF`), and Plus Jakarta Sans now applied to the whole interface. Design credit added to Settings > About, `NOTICE`, `ATTRIBUTIONS.md` and the README.
 - In-app update check and installer (GitHub releases), with Update / Later prompt.
-- Release signing moved off GitHub: real releases are built locally; GitHub builds only debug test pre-releases. Debug builds now use the app id `org.wishyclip.app.debug`.
-- Magnifier while drawing, unified slider style, one-screen New project, UI polish (see STABILITY_1_0.md).
+- Releases are now built and signed by GitHub Actions on every push to `main` (one universal `WishyClip-<version>.apk` plus a `.sha256`). Debug builds use the app id `org.wishyclip.app.debug`.
+- Magnifier while drawing, unified slider style, one-screen New project, UI polish.
 
 ## Unreleased
 

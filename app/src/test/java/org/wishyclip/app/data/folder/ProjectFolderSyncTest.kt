@@ -112,6 +112,31 @@ class ProjectFolderSyncTest {
         assertEquals(listOf("Cat"), rootDir.list()!!.toList())
     }
 
+    @Test fun importedProjectGetsItsThumbnailFromTheFolder() = runBlocking {
+        val pid = makeProject("Cat", Color.RED)
+        repo.store.saveThumb(pid, solid(Color.GREEN))
+        sync.sync(pid)
+        assertTrue(File(rootDir, "Cat/thumbnail.png").isFile)
+
+        freshInstall() // reinstall: the app's own thumbnail is gone, the one in the folder is not
+        val newId = (sync.importProject("Cat") as ImportOutcome.Imported).projectId
+
+        val thumb = repo.store.thumbFile(newId)
+        assertTrue("the home screen reads this file", thumb.isFile && thumb.length() > 0)
+    }
+
+    @Test fun importWorksWhenTheFolderHasNoThumbnail() = runBlocking {
+        val pid = makeProject("Cat", Color.RED)
+        sync.sync(pid)
+        File(rootDir, "Cat/thumbnail.png").delete()
+
+        freshInstall()
+        val out = sync.importProject("Cat")
+
+        assertTrue(out.toString(), out is ImportOutcome.Imported)
+        assertFalse(repo.store.thumbFile((out as ImportOutcome.Imported).projectId).exists())
+    }
+
     @Test fun importingTheSameProjectTwiceIsRefused() = runBlocking {
         val pid = makeProject("Cat", Color.RED)
         sync.sync(pid)

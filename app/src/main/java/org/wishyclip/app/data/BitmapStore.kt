@@ -128,6 +128,32 @@ class BitmapStore(private val context: Context) {
         }
     }
 
+    /**
+     * Installs a project preview (for example the thumbnail.png of an imported project folder)
+     * atomically. Returns false, and installs nothing, when the bytes are not a valid image.
+     */
+    fun installThumbFromStream(projectId: Long, input: java.io.InputStream): Boolean {
+        val target = thumbFile(projectId)
+        target.parentFile?.mkdirs()
+        val tmp = File(target.parentFile, target.name + ".tmp")
+        try {
+            FileOutputStream(tmp).use { out ->
+                input.copyTo(out)
+                out.flush()
+                out.fd.sync()
+            }
+            if (!isLikelyValidImageFile(tmp)) {
+                tmp.delete()
+                return false
+            }
+            moveReplacing(tmp, target)
+            return true
+        } catch (e: Exception) {
+            tmp.delete()
+            throw e
+        }
+    }
+
     /** Copies a layer file atomically. Throws on failure so callers never end up with a half-copied layer. */
     fun copyLayer(projectId: Long, fromLayerId: Long, toLayerId: Long) {
         val from = layerFile(projectId, fromLayerId)

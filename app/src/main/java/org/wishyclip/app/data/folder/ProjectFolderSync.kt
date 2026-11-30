@@ -369,6 +369,16 @@ class ProjectFolderSync(
                     installed[name] = ok
                 }
             }
+            // The home screen reads the app's own preview, not the one in the project folder, so
+            // bring it along. A missing or unreadable thumbnail is not a reason to fail the import:
+            // the editor writes a fresh one the next time the project is opened.
+            try {
+                if ((dir.listFiles()[ProjectFormat.THUMBNAIL] ?: 0L) > 0L) {
+                    dir.openRead(ProjectFormat.THUMBNAIL)?.use { store.installThumbFromStream(projectId, it) }
+                }
+            } catch (e: IOException) {
+                // keep importing
+            }
             val audioDir = store.audioDir(projectId).apply { mkdirs() }
             for (a in m.audio) {
                 if ((audioSizes[a.file] ?: 0L) <= 0L) continue

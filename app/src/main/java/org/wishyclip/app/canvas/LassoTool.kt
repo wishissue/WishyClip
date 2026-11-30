@@ -1,16 +1,10 @@
 package org.wishyclip.app.canvas
 
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Matrix
-import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
-import kotlin.math.ceil
-import kotlin.math.floor
 import kotlin.math.hypot
 
 /** Radius (in layer pixels) within which a touch grabs a handle. */
@@ -125,56 +119,66 @@ interface LassoTool {
 
 class StandardLassoTool : LassoTool {
     private val path = Path()
+    private var anchorX = 0f
+    private var anchorY = 0f
 
-    /** The loop being drawn (layer space), for a live preview. */
+    /** Freeform draws a loop around the area; Rectangle drags out a box from the first touch. */
+    var mode: SelectMode = SelectMode.FREEFORM
+
+    /** The outline being drawn (layer space), for a live preview. */
     val currentPath: Path get() = path
 
     override fun begin(x: Float, y: Float) {
         path.reset()
-        path.moveTo(x, y)
+        anchorX = x
+        anchorY = y
+        if (mode == SelectMode.RECTANGLE) {
+            path.addRect(x, y, x, y, Path.Direction.CW)
+        } else {
+            path.moveTo(x, y)
+        }
     }
 
     override fun addPoint(x: Float, y: Float) {
-        path.lineTo(x, y)
+        if (mode == SelectMode.RECTANGLE) {
+            path.reset()
+            path.addRect(
+                minOf(anchorX, x), minOf(anchorY, y),
+                maxOf(anchorX, x), maxOf(anchorY, y),
+                Path.Direction.CW
+            )
+        } else {
+            path.lineTo(x, y)
+        }
+    }
+
+    /**
+     * Closes the outline and returns it as a marquee. Nothing is lifted, copied or erased: the layer is
+     * not touched. Null when the outline is too small to select anything.
+     */
+    fun finishSelection(): SelectionMarquee? {
+        path.close()
+        return SelectionMarquee.create(path)
     }
 
     override fun end(layer: Bitmap): LassoSelection? {
         path.close()
-        val raw = RectF()
-        path.computeBounds(raw, true)
+        return lift(layer, Path(path))
+    }
 
-        val width = ceil(raw.width()).toInt()
-        val height = ceil(raw.height()).toInt()
-        if (width <= 1 || height <= 1) return null
-
-        // Keep bounds exactly the size of the floating bitmap so the transform pivot is exact.
-        val bounds = RectF(raw.left, raw.top, raw.left + width, raw.top + height)
-
-        val lift = Rect(
-            floor(bounds.left).toInt().coerceIn(0, layer.width),
-            floor(bounds.top).toInt().coerceIn(0, layer.height),
-            ceil(bounds.right).toInt().coerceIn(0, layer.width),
-            ceil(bounds.bottom).toInt().coerceIn(0, layer.height)
-        )
-        if (lift.isEmpty) return null
-
+    /**
+     * Lifts the pixels inside [outline] out of [layer] into a floating selection that can be moved,
+     * scaled and rotated. The area is erased from the layer; the original pixels are kept in the
+     * selection so cancel and undo restore them exactly.
+     */
+    fun lift(layer: Bitmap, outline: Path): LassoSelection? {
+        val extracted = SelectionOps.extract(layer, outline) ?: return null
         // Remember the original pixels so cancel / undo can restore them.
-        val before = BitmapOps.copyRect(layer, lift)
-
-        val floating = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val floatingCanvas = Canvas(floating)
-        val localPath = Path(path)
-        localPath.offset(-bounds.left, -bounds.top)
-        floatingCanvas.clipPath(localPath)
-        floatingCanvas.drawBitmap(layer, -bounds.left, -bounds.top, null)
-
-        // Not anti-aliased: the copy above is cut with a hard clip, so the pixels removed here must be exactly
-        // the pixels that were copied. An anti-aliased clear would eat a faint fringe that is in neither place.
-        val clearPaint = Paint().apply {
-            xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
-        }
-        Canvas(layer).drawPath(path, clearPaint)
-
-        return LassoSelection(floating, bounds, Path(path), liftBefore = before, liftRect = lift)
+        val before = BitmapOps.copyRect(layer, extracted.rect)
+        SelectionOps.clear(layer, outline)
+        return LassoSelection(
+            extracted.pixels, extracted.bounds, Path(outline),
+            liftBefore = before, liftRect = extracted.rect
+        )
     }
 }

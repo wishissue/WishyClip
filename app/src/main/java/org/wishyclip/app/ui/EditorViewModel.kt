@@ -47,7 +47,11 @@ import org.wishyclip.app.canvas.LassoSelection
 import org.wishyclip.app.canvas.LayerBlending
 import org.wishyclip.app.canvas.RulerState
 import org.wishyclip.app.canvas.LiveStroke
+import org.wishyclip.app.canvas.SelectMode
+import org.wishyclip.app.canvas.SelectionClipboard
 import org.wishyclip.app.canvas.SelectionHit
+import org.wishyclip.app.canvas.SelectionMarquee
+import org.wishyclip.app.canvas.SelectionOps
 import org.wishyclip.app.canvas.TextRaster
 import org.wishyclip.app.canvas.TextSpec
 import org.wishyclip.app.canvas.selectionHandleSlop
@@ -123,6 +127,15 @@ class EditorViewModel(app: Application, private val projectId: Long) : AndroidVi
         private set
     var activeLassoSelection by mutableStateOf<LassoSelection?>(null)
         private set
+    /** How the Select tool outlines an area: a free loop or a dragged rectangle. */
+    private var _selectMode by mutableStateOf(SelectMode.FREEFORM)
+    val selectMode: SelectMode get() = _selectMode
+    /** An outlined area that has not been lifted. The layer's pixels are untouched until Move or Cut. */
+    var marquee by mutableStateOf<SelectionMarquee?>(null)
+        private set
+    /** True when something was cut or copied and can be pasted. */
+    var hasClipboard by mutableStateOf(false)
+        private set
     var textEditorOpen by mutableStateOf(false)
         private set
     var textEditorInitial by mutableStateOf("")
@@ -163,6 +176,7 @@ class EditorViewModel(app: Application, private val projectId: Long) : AndroidVi
     private var undoManager = UndoManager(40, 64L * 1024 * 1024)
     private val renderer = StrokeRenderer()
     private val lassoTool = StandardLassoTool()
+    private var clipboardData: SelectionClipboard? = null
     private val audioManager = org.wishyclip.app.audio.MultiTrackAudioPlayer(app)
     private val saveMutex = Mutex()
     /** Serialises the "mirror this layer change to the other frames" jobs so they run in order. */
@@ -1386,6 +1400,8 @@ class EditorViewModel(app: Application, private val projectId: Long) : AndroidVi
 
     /** Stamps the floating selection into the active layer as one undoable step. */
     fun commitLassoSelection() {
+        // Changing tool, layer or frame also drops an outline that was never lifted.
+        if (marquee != null) marquee = null
         val sel = activeLassoSelection ?: return
         activeLassoSelection = null
         gesture = Gesture.NONE
@@ -1469,8 +1485,148 @@ class EditorViewModel(app: Application, private val projectId: Long) : AndroidVi
         revision++
     }
 
-    /** Preview of the lasso loop while it is being drawn. */
-    fun lassoPreviewPath(): Path? = if (gesture == Gesture.SELECTING) lassoTool.currentPath else null
+    // ---------------------------------------------------------------- select: move / cut / copy / paste
+
+    /** Chooses between a freeform loop and a rectangle for the next selection. */
+    fun setSelectMode(mode: SelectMode) {
+        _selectMode = mode
+        lassoTool.mode = mode
+    }
+
+    /** Drops the outline without changing anything. */
+    fun deselect() {
+        if (marquee != null) {
+            marquee = null
+            revision++
+        }
+    }
+
+    /** The layer a selection action works on, or null (with a message) when it cannot be changed. */
+    private fun editableSelectionLayer(): LayerData? {
+        val layer = activeLayer() ?: return null
+        if (layer.locked) {
+            showMessage("This layer is locked")
+            return null
+        }
+        if (!layer.visible) {
+            showMessage("This layer is hidden. Show it to change it.")
+            return null
+        }
+        return layer
+    }
+
+    private fun setClipboard(data: SelectionClipboard) {
+        clipboardData?.release()
+        clipboardData = data
+        hasClipboard = true
+    }
+
+    /**
+     * Move: lifts the outlined area off the layer so it can be dragged, scaled and rotated, then placed
+     * with Done. Returns true when something was lifted.
+     */
+    fun moveSelection(): Boolean {
+        val mq = marquee ?: return false
+        val layer = editableSelectionLayer() ?: return false
+        val pixels = layer.peekBitmap()
+        if (pixels == null) {
+            showMessage("Nothing here to move")
+            return false
+        }
+        val lifted = try {
+            lassoTool.lift(pixels, Path(mq.path))
+        } catch (e: OutOfMemoryError) {
+            showMessage("Not enough memory to lift this area")
+            return false
+        }
+        marquee = null
+        if (lifted == null) {
+            revision++
+            return false
+        }
+        activeLassoSelection = lifted
+        revision++
+        return true
+    }
+
+    /** Copy: remembers the outlined area for Paste. The drawing is not changed and the outline stays. */
+    fun copySelection() {
+        val mq = marquee ?: return
+        val pixels = activeLayer()?.peekBitmap()
+        if (pixels == null) {
+            showMessage("Nothing here to copy")
+            return
+        }
+        val extracted = try {
+            SelectionOps.extract(pixels, mq.path)
+        } catch (e: OutOfMemoryError) {
+            showMessage("Not enough memory to copy this area")
+            return
+        } ?: return
+        setClipboard(SelectionClipboard(extracted.pixels, extracted.bounds.left, extracted.bounds.top))
+        showMessage("Copied")
+    }
+
+    /** Cut: Copy, then erase the outlined area from the layer as one undoable step. */
+    fun cutSelection() {
+        val mq = marquee ?: return
+        val layer = editableSelectionLayer() ?: return
+        val frameId = frames.getOrNull(currentIndex)?.id ?: return
+        val pixels = layer.peekBitmap()
+        if (pixels == null) {
+            showMessage("Nothing here to cut")
+            return
+        }
+        val extracted = try {
+            SelectionOps.extract(pixels, mq.path)
+        } catch (e: OutOfMemoryError) {
+            showMessage("Not enough memory to cut this area")
+            return
+        } ?: return
+        val before = try {
+            BitmapOps.copyRect(pixels, extracted.rect)
+        } catch (e: OutOfMemoryError) {
+            extracted.pixels.recycle()
+            showMessage("Not enough memory to cut this area")
+            return
+        }
+        SelectionOps.clear(pixels, mq.path)
+        undoManager.push(UndoEntry(frameId, layer.id, before, Rect(extracted.rect)))
+        layer.version++
+        syncUndoFlags()
+        scheduleSave()
+        setClipboard(SelectionClipboard(extracted.pixels, extracted.bounds.left, extracted.bounds.top))
+        revision++
+        showMessage("Cut")
+    }
+
+    /**
+     * Paste: puts a copy of the clipboard on the selected layer of the current frame, where it was copied
+     * from, as a floating selection that can be moved straight away. Done places it as one undoable step.
+     */
+    fun pasteSelection() {
+        val clip = clipboardData ?: return
+        if (clip.pixels.isRecycled) return
+        commitLassoSelection()
+        editableSelectionLayer() ?: return
+        val copy = try {
+            clip.pixels.copy(Bitmap.Config.ARGB_8888, true)
+        } catch (e: OutOfMemoryError) {
+            null
+        }
+        if (copy == null) {
+            showMessage("Not enough memory to paste")
+            return
+        }
+        val bounds = RectF(clip.left, clip.top, clip.left + copy.width, clip.top + copy.height)
+        val outline = Path().apply { addRect(bounds, Path.Direction.CW) }
+        activeLassoSelection = LassoSelection(copy, bounds, outline)
+        revision++
+    }
+
+    /** Preview of the outline: the loop or box being drawn, or the finished selection. */
+    fun lassoPreviewPath(): Path? =
+        if (gesture == Gesture.SELECTING) lassoTool.currentPath else marquee?.path
 
     /** Scratch overlay of the stroke in progress, drawn above its layer. */
     fun activeStrokeOverlay(): LiveStroke? {
@@ -1716,6 +1872,20 @@ class EditorViewModel(app: Application, private val projectId: Long) : AndroidVi
             commitLassoSelection()
         }
 
+        val outlined = marquee
+        if (outlined != null) {
+            // Dragging inside an outlined area picks it up and moves it; touching anywhere else starts over.
+            if (tool == Tool.LASSO && outlined.contains(x, y) && moveSelection()) {
+                gesture = Gesture.MOVE
+                gestureLastX = x
+                gestureLastY = y
+                gestureMoved = 0f
+                return
+            }
+            marquee = null
+            revision++
+        }
+
         if (tool != Tool.EYEDROPPER && activeLayer()?.locked == true) {
             showMessage("This layer is locked")
             return
@@ -1861,8 +2031,9 @@ class EditorViewModel(app: Application, private val projectId: Long) : AndroidVi
 
         if (gesture == Gesture.SELECTING) {
             gesture = Gesture.NONE
-            // Lifting does not touch version/undo/save: that all happens when it is committed.
-            activeLassoSelection = lassoTool.end(layer.bitmap)
+            // Outlining only marks an area: no pixel is lifted, so there is nothing to save or undo yet.
+            // Move, Cut and Copy act on it from the tool bar.
+            marquee = lassoTool.finishSelection()
             revision++
             return
         }
@@ -1902,6 +2073,7 @@ class EditorViewModel(app: Application, private val projectId: Long) : AndroidVi
 
     fun undo() {
         if (strokeLayer != null) return
+        marquee = null
         if (activeLassoSelection != null) {
             cancelLassoSelection()
             return
@@ -1911,6 +2083,7 @@ class EditorViewModel(app: Application, private val projectId: Long) : AndroidVi
 
     fun redo() {
         if (strokeLayer != null) return
+        marquee = null
         if (activeLassoSelection != null) {
             cancelLassoSelection()
         }
@@ -2640,6 +2813,8 @@ class EditorViewModel(app: Application, private val projectId: Long) : AndroidVi
     override fun onCleared() {
         voiceRecorder.cancel() // an unfinished recording is discarded, never left half-written
         commitLassoSelection()
+        clipboardData?.release()
+        clipboardData = null
         renderer.release()
         audioManager.release()
         val remaining = cache.values.toList()

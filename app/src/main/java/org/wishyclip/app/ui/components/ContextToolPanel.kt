@@ -87,6 +87,16 @@ fun ContextToolPanel(
     onFillLasso: () -> Unit = {},
     onRotateLasso: () -> Unit = {},
     onResetProportions: () -> Unit = {},
+    /** Selection tool: how an area is outlined, whether one is outlined, and what can be pasted. */
+    selectMode: org.wishyclip.app.canvas.SelectMode = org.wishyclip.app.canvas.SelectMode.FREEFORM,
+    hasSelection: Boolean = false,
+    hasClipboard: Boolean = false,
+    onSelectMode: (org.wishyclip.app.canvas.SelectMode) -> Unit = {},
+    onMoveSelection: () -> Unit = {},
+    onCutSelection: () -> Unit = {},
+    onCopySelection: () -> Unit = {},
+    onPasteSelection: () -> Unit = {},
+    onDeselect: () -> Unit = {},
     /** Called on every touch of the panel, so the editor can keep it open while it is being used. */
     onInteract: () -> Unit = {}
 ) {
@@ -152,35 +162,55 @@ fun ContextToolPanel(
         AdaptiveStack(vertical, maxWidth, maxHeight) {
             when {
                 activeLasso != null && activeLasso.isImported -> {
-                    Button(onClick = onCommitLasso) { Text(stringResource(R.string.ui_place)) }
+                    ActionIconButton(
+                        iconRes = WishyIcons.Check,
+                        contentDescription = stringResource(R.string.ui_place),
+                        onClick = onCommitLasso
+                    )
                     ActionIconButton(
                         iconRes = WishyIcons.FitScreen,
                         contentDescription = stringResource(R.string.ui_fit_canvas),
                         onClick = onFitLasso
                     )
-                    TextButton(onClick = onFillLasso) { Text(stringResource(R.string.ui_fill_canvas)) }
                     ActionIconButton(
                         iconRes = WishyIcons.RotateRight,
                         contentDescription = stringResource(R.string.ui_rotate_90),
                         onClick = onRotateLasso
                     )
-                    TextButton(onClick = onResetProportions) { Text(stringResource(R.string.ui_reset_proportions)) }
-                    TextButton(onClick = onCancelLasso) { Text(stringResource(R.string.ui_cancel)) }
+                    ActionIconButton(
+                        iconRes = WishyIcons.Close,
+                        contentDescription = stringResource(R.string.ui_cancel),
+                        onClick = onCancelLasso
+                    )
                 }
 
                 activeLasso != null -> {
-                    Button(onClick = onCommitLasso) { Text(stringResource(R.string.ui_done)) }
+                    ActionIconButton(
+                        iconRes = WishyIcons.Check,
+                        contentDescription = stringResource(R.string.ui_done),
+                        onClick = onCommitLasso
+                    )
                     if (activeLasso.isText) {
                         if (onEditText != null) {
-                            TextButton(onClick = onEditText) { Text(stringResource(R.string.ui_edit_text)) }
+                            ActionIconButton(
+                                iconRes = WishyIcons.EditNote,
+                                contentDescription = stringResource(R.string.ui_edit_text),
+                                onClick = onEditText
+                            )
                         }
                         ColorSwatch(color = Color(color), onClick = onOpenColorPicker, size = 36.dp)
                         OpacityChip()
                     }
-                    TextButton(onClick = onCancelLasso) { Text(stringResource(R.string.ui_put_back)) }
-                    TextButton(onClick = onDeleteLasso) {
-                        Text(stringResource(R.string.ui_delete), color = scheme.error)
-                    }
+                    ActionIconButton(
+                        iconRes = WishyIcons.Undo,
+                        contentDescription = stringResource(R.string.ui_put_back),
+                        onClick = onCancelLasso
+                    )
+                    ActionIconButton(
+                        iconRes = WishyIcons.Delete,
+                        contentDescription = stringResource(R.string.ui_delete),
+                        onClick = onDeleteLasso
+                    )
                 }
 
                 tool.isBrush -> {
@@ -260,20 +290,52 @@ fun ContextToolPanel(
                     ColorSwatch(color = Color(color), onClick = onOpenColorPicker, size = 36.dp)
                 }
 
-                // Selection: it has no colour or size, so the bar just says what to do.
+                // Selection: pick freeform or rectangle, outline an area, then Move, Cut or Copy it.
+                // Paste is there whenever something has been cut or copied.
                 tool == Tool.LASSO -> {
-                    Icon(
-                        painter = painterResource(WishyIcons.selected(WishyIcons.Lasso)),
-                        contentDescription = null,
-                        tint = scheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 8.dp).size(20.dp)
+                    ActionIconButton(
+                        iconRes = WishyIcons.Lasso,
+                        contentDescription = stringResource(R.string.ui_select_freeform),
+                        selected = selectMode == org.wishyclip.app.canvas.SelectMode.FREEFORM,
+                        onClick = { onSelectMode(org.wishyclip.app.canvas.SelectMode.FREEFORM) }
                     )
-                    if (showHints) {
-                        Text(
-                            text = stringResource(R.string.ui_lasso_hint),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = scheme.onSurface,
-                            modifier = Modifier.padding(end = 8.dp)
+                    ActionIconButton(
+                        iconRes = WishyIcons.ShapeRect,
+                        contentDescription = stringResource(R.string.ui_select_rectangle),
+                        selected = selectMode == org.wishyclip.app.canvas.SelectMode.RECTANGLE,
+                        onClick = { onSelectMode(org.wishyclip.app.canvas.SelectMode.RECTANGLE) }
+                    )
+                    if (hasSelection) {
+                        ActionIconButton(
+                            iconRes = WishyIcons.Crop,
+                            contentDescription = stringResource(R.string.ui_selection_move),
+                            selected = true,
+                            onClick = onMoveSelection
+                        )
+                        ActionIconButton(
+                            iconRes = WishyIcons.Cut,
+                            contentDescription = stringResource(R.string.ui_selection_cut),
+                            onClick = onCutSelection
+                        )
+                        ActionIconButton(
+                            iconRes = WishyIcons.Duplicate,
+                            contentDescription = stringResource(R.string.ui_selection_copy),
+                            onClick = onCopySelection
+                        )
+                    }
+                    if (hasClipboard) {
+                        ActionIconButton(
+                            iconRes = WishyIcons.Paste,
+                            contentDescription = stringResource(R.string.ui_selection_paste),
+                            selected = true,
+                            onClick = onPasteSelection
+                        )
+                    }
+                    if (hasSelection) {
+                        ActionIconButton(
+                            iconRes = WishyIcons.Close,
+                            contentDescription = stringResource(R.string.ui_selection_deselect),
+                            onClick = onDeselect
                         )
                     }
                 }

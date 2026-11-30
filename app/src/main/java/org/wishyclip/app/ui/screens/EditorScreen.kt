@@ -397,7 +397,9 @@ fun EditorScreen(
             showColorPicker = true
         }
     }
-    val lassoActive = vm.activeLassoSelection != null
+    // The tool bar stays up while a selection exists, and while there is something to paste.
+    val lassoActive = vm.activeLassoSelection != null || vm.marquee != null ||
+        (vm.tool == Tool.LASSO && vm.hasClipboard)
     LaunchedEffect(vm.tool, lassoActive, contextPing, showBrushMenu, showToolOptions) {
         contextVisible = true
         // A selection needs its Done / Cancel buttons, so it stays until it is resolved.
@@ -739,6 +741,15 @@ fun EditorScreen(
                                 onFillLasso = { vm.fitLassoSelectionToCanvas(cover = true) },
                                 onRotateLasso = { vm.rotateLassoSelection(90f) },
                                 onResetProportions = { vm.resetLassoProportions() },
+                                selectMode = vm.selectMode,
+                                hasSelection = vm.marquee != null,
+                                hasClipboard = vm.hasClipboard,
+                                onSelectMode = { vm.setSelectMode(it) },
+                                onMoveSelection = { vm.moveSelection() },
+                                onCutSelection = { vm.cutSelection() },
+                                onCopySelection = { vm.copySelection() },
+                                onPasteSelection = { vm.pasteSelection() },
+                                onDeselect = { vm.deselect() },
                                 onOpenToolOptions = {
                                     if (vm.tool.isBrush) showBrushMenu = true else showToolOptions = true
                                 },
